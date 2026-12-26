@@ -82,14 +82,18 @@ CI green → merge PR to `main` → tick the box here.
 - The database file is `learninglist.db` in the app's data folder
   (`%APPDATA%\com.sea0731.learninglist\`).
 - Changes to the tables only through numbered migrations; never edit an old one.
-- [ ] 🤖 `tauri-plugin-sql` (SQLite) with migrations registered in Rust
-- [ ] 🤖 Tables (UUID `id`, `created_at`, `updated_at`):
+- [x] 🤖 `tauri-plugin-sql` (SQLite) with migrations registered in Rust (`src-tauri/migrations/`,
+  a test checks every file is registered)
+- [x] 🤖 Tables (UUID `id`, `created_at`, `updated_at`):
   - `lessons`: title, description, last opened
   - `lesson_items`: lesson, position, YouTube video ID, video title, channel, note source
     (`local` / `hackmd`), note Markdown, HackMD note ID, HackMD last-seen time
   - `chat_threads`, `chat_messages` (Phase 5)
-- [ ] 🤖 Repository layer in TypeScript (one file per table) + tests against an in-memory database
-- [ ] 🤖 `docs/DATA_MODEL.md`
+- [x] 🤖 Repository layer in TypeScript (one file per table) + tests against an in-memory database
+  (`src/data/`; Node's built-in `node:sqlite` with the real migrations; 14 tests)
+- [x] 🤖 Checked in the built app: database created in `%APPDATA%`, migration 1 recorded, all tables
+  there
+- [x] 🤖 [DATA_MODEL.md](DATA_MODEL.md)
 - ✅ Tests pass; data survives closing and reopening the app
 
 ### [ ] Step 5 — Backup
