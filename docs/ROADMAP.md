@@ -64,8 +64,7 @@ CI green → merge PR to `main` → tick the box here.
 - [x] 🤖 Try in `tauri dev` **and** in the installed build (they use different addresses):
   all 4 test videos play and seek from `http://localhost:1420` and `http://tauri.localhost`
 - [x] 🤖 Not needed (no error 153). If it ever fails: serve the UI from `http://localhost:<port>`
-  with `tauri-plugin-localhost`,
-  or set the `Referer`; note what worked in `docs/ARCHITECTURE.md`
+  with `tauri-plugin-localhost`, or set the `Referer`; note what worked in `docs/ARCHITECTURE.md`
 - [ ] 👤 Try 5 different videos, incl. a long one and one with "embedding allowed" only
 - ✅ Videos play, seek and report their time in the **installed** app
 
