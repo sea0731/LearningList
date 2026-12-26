@@ -9,6 +9,9 @@ use tauri_plugin_sql::{Migration, MigrationKind};
 /// Connection string the UI uses with `Database.load(...)`.
 pub const DB_URL: &str = "sqlite:learninglist.db";
 
+/// File name of the database inside the app's config folder (the part of [`DB_URL`] after `sqlite:`).
+pub const DB_FILE: &str = "learninglist.db";
+
 /// All migrations, oldest first. Add new ones at the end; never change an old one.
 pub fn migrations() -> Vec<Migration> {
     vec![Migration {
@@ -22,6 +25,11 @@ pub fn migrations() -> Vec<Migration> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn db_file_matches_the_url() {
+        assert_eq!(DB_URL.strip_prefix("sqlite:"), Some(DB_FILE));
+    }
 
     #[test]
     fn every_migration_file_is_registered_in_order() {

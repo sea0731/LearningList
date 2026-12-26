@@ -10,6 +10,8 @@
 export interface Db {
   execute(sql: string, params?: unknown[]): Promise<{ rowsAffected: number }>;
   select<T>(sql: string, params?: unknown[]): Promise<T[]>;
+  /** Closes the connections (before a restore). */
+  close?(): Promise<void>;
 }
 
 /** A new random id. */

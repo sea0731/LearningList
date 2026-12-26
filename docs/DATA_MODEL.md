@@ -79,4 +79,15 @@ Manager). Keys are listed in `SettingKey` in `src/data/settings.ts`.
   (e.g. `reorder` uses `UPDATE … SET position = CASE id … END`).
 - **Never edit a released migration.** Add `0002_….sql` and register it in
   `src-tauri/src/db.rs`; a Rust test checks that every file is registered in order.
-- Backups use `VACUUM INTO` (consistent even in WAL mode), not a file copy (Step 5).
+- Backups use `VACUUM INTO` (consistent even in WAL mode), not a file copy.
+
+## Backups
+
+| What | Where / how |
+|---|---|
+| Folder | `settings.backupFolder`, default `%APPDATA%\com.sea0731.learninglist\backups` |
+| Back up now | `learninglist-YYYYMMDD-HHMMSS.db`, never deleted automatically |
+| Automatic | on start, once a day if there's at least one lesson: `learninglist-auto-….db`, last 7 kept |
+| Restore | Rust checks the file is SQLite, copies it to `learninglist.db.restore`, restarts the app; at start (before the database opens) it's swapped in and the old database is kept as `learninglist.db.before-restore` |
+
+Code: `src/features/settings/backup.ts` (UI side), `src-tauri/src/backup.rs` (files, restore).

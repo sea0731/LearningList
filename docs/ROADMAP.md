@@ -97,9 +97,13 @@ CI green → merge PR to `main` → tick the box here.
 - ✅ Tests pass; data survives closing and reopening the app
 
 ### [ ] Step 5 — Backup
-- [ ] 🤖 **Settings → Backup**: **Back up now** copies the database to a folder you choose (e.g. in
+- [x] 🤖 **Settings → Backup**: **Back up now** copies the database to a folder you choose (e.g. in
   OneDrive or Google Drive); **Restore** from a backup file (asks first)
-- [ ] 🤖 Automatic backup on start, at most once a day, keeping the last 7
+- [x] 🤖 Automatic backup on start, at most once a day, keeping the last 7 (only when there is at
+  least one lesson; manual backups are never deleted)
+- [x] 🤖 Backups with `VACUUM INTO` (consistent in WAL mode); restore = check file → restart → swap
+  before the database opens, old one kept as `learninglist.db.before-restore`
+- [x] 🤖 Checked in the built app: staged restore swapped in on start, automatic backup written
 - ✅ Delete a lesson, restore yesterday's backup → the lesson is back
 
 ## Phase 3 — Lessons

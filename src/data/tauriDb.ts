@@ -15,5 +15,8 @@ export async function openTauriDb(): Promise<Db> {
     select(sql, params = []) {
       return db.select(sql, params);
     },
+    async close() {
+      await db.close();
+    },
   };
 }
