@@ -30,6 +30,17 @@ vi.mock("@/lib/dialogs", () => ({
   },
 }));
 
+vi.mock("@/lib/youtube/meta", () => ({
+  fetchVideoMeta: vi.fn(async (videoId: string) => ({
+    ok: true,
+    meta: { title: `Video ${videoId}`, channel: "Some channel" },
+  })),
+}));
+
+vi.mock("@tauri-apps/plugin-opener", () => ({
+  openUrl: vi.fn().mockResolvedValue(undefined),
+}));
+
 // Radix UI (dialogs, menus) uses these browser APIs that jsdom lacks
 class ResizeObserverStub {
   observe() {}

@@ -1,0 +1,157 @@
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  ExternalLinkIcon,
+  GripVerticalIcon,
+  MoreVerticalIcon,
+  Trash2Icon,
+} from "lucide-react";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { LessonItem } from "@/data/lessonItems";
+import { cn } from "@/lib/utils";
+import { youtubeThumbnailUrl, youtubeWatchUrl } from "@/lib/youtube/videoId";
+
+interface Props {
+  items: LessonItem[];
+  /** Move the item at `from` to `to`. */
+  onMove: (from: number, to: number) => void;
+  onRemove: (item: LessonItem) => void;
+}
+
+/** The lesson's videos, in order. Reorder by dragging the handle, or with Move up / down. */
+export function VideoList({ items, onMove, onRemove }: Props) {
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  function onDragEnd({ active, over }: DragEndEvent) {
+    if (!over || active.id === over.id) return;
+    const from = items.findIndex((i) => i.id === active.id);
+    const to = items.findIndex((i) => i.id === over.id);
+    if (from >= 0 && to >= 0) onMove(from, to);
+  }
+
+  return (
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+        <ol className="flex flex-col gap-2" aria-label="Videos">
+          {items.map((item, index) => (
+            <VideoRow
+              key={item.id}
+              item={item}
+              index={index}
+              last={index === items.length - 1}
+              onMove={onMove}
+              onRemove={onRemove}
+            />
+          ))}
+        </ol>
+      </SortableContext>
+    </DndContext>
+  );
+}
+
+function VideoRow({
+  item,
+  index,
+  last,
+  onMove,
+  onRemove,
+}: {
+  item: LessonItem;
+  index: number;
+  last: boolean;
+  onMove: Props["onMove"];
+  onRemove: Props["onRemove"];
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: item.id });
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={cn(
+        "bg-card flex items-center gap-3 rounded-lg border p-2",
+        isDragging && "relative z-10 shadow-lg",
+      )}
+    >
+      <button
+        ref={setActivatorNodeRef}
+        {...attributes}
+        {...listeners}
+        aria-label={`Drag to reorder ${item.videoTitle}`}
+        className="text-muted-foreground hover:text-foreground cursor-grab touch-none rounded p-1 active:cursor-grabbing"
+      >
+        <GripVerticalIcon className="size-4" />
+      </button>
+      <span className="text-muted-foreground w-6 text-right text-sm tabular-nums">{index + 1}</span>
+      <img
+        src={youtubeThumbnailUrl(item.youtubeVideoId)}
+        alt=""
+        className="aspect-video w-32 shrink-0 rounded bg-black object-cover"
+        loading="lazy"
+      />
+      <div className="min-w-0 flex-1">
+        <div className="line-clamp-2 font-medium">{item.videoTitle}</div>
+        <div className="text-muted-foreground truncate text-sm">
+          {item.metaFetched ? item.channel : "Title not fetched yet (offline?)"}
+        </div>
+      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon-sm" aria-label={`Options for ${item.videoTitle}`}>
+            <MoreVerticalIcon />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem disabled={index === 0} onSelect={() => onMove(index, index - 1)}>
+            <ArrowUpIcon /> Move up
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled={last} onSelect={() => onMove(index, index + 1)}>
+            <ArrowDownIcon /> Move down
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => void openUrl(youtubeWatchUrl(item.youtubeVideoId))}>
+            <ExternalLinkIcon /> Open on YouTube
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onSelect={() => onRemove(item)}>
+            <Trash2Icon /> Remove
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </li>
+  );
+}

@@ -123,10 +123,15 @@ CI green → merge PR to `main` → tick the box here.
 - Title and channel come from YouTube **oEmbed** (no API key), fetched in Rust. If it fails (e.g.
   offline), the video ID is the title and it's fetched again later.
 - A new video gets a new note from the template below.
-- [ ] 🤖 One function that reads the video ID from a link; unit tests for every form above
-- [ ] 🤖 Lesson page: **Add video** (paste a link), list with thumbnail, title, channel
-- [ ] 🤖 Reorder by drag and drop, remove (deletes its note too, after asking)
-- [ ] 🤖 Note template:
+- [x] 🤖 One function that reads the video ID from a link; unit tests for every form above
+  (also `m.`, `music.`, `/live/`, `?si=`; 35 tests)
+- [x] 🤖 Lesson page: **Add video** (paste a link), list with thumbnail, title, channel
+- [x] 🤖 oEmbed in Rust (`src-tauri/src/youtube.rs`, tested against a fake server and once against
+  the real YouTube); not found / not embeddable are refused, offline adds the video and the title
+  is fetched when the lesson opens again; the same video can't be added twice
+- [x] 🤖 Reorder by drag and drop (`@dnd-kit`, also **Move up / down** in the menu), remove (deletes
+  its note too, after asking); **Open on YouTube**
+- [x] 🤖 Note template:
   ```markdown
   # {video title}
   > Source: {youtube url}

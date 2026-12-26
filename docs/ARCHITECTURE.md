@@ -18,6 +18,8 @@ and a Rust backend in the same process. There is no server; data lives in a loca
 │  Rust backend — src-tauri/src                                          │
 │    commands/      the only functions the UI can call                   │
 │    db.rs          database file name + migrations (migrations/*.sql)   │
+│    backup.rs      backup files, restore on start                       │
+│    youtube.rs     YouTube oEmbed (title, channel)                      │
 │    secrets/       Windows Credential Manager (keyring)      (Step 12)  │
 │    clients/       Claude, HackMD, YouTube HTTP clients      (Step 13+) │
 │    plugins        SQLite (tauri-plugin-sql), opener, …                 │
@@ -69,8 +71,11 @@ and a Rust backend in the same process. There is no server; data lives in a loca
   (`src/test/memoryDb.ts`); `renderApp(path)` renders the whole app with one.
 - UI: Vitest + Testing Library. Tauri calls are mocked at the `src/lib` wrapper
   (e.g. `vi.mock("@/lib/appInfo")`), so tests run without the Rust side.
-- Rust: unit tests next to the code (`#[cfg(test)]`); HTTP clients will be tested against a fake
-  server (`wiremock`).
+- Rust: unit tests next to the code (`#[cfg(test)]`); HTTP clients are tested against a fake
+  server (`wiremock`). Tests that need the real internet are `#[ignore]`d:
+  `cargo test -- --ignored`.
+- HTTP from Rust: `reqwest` with Windows' own TLS (`native-tls`), so no C crypto library has
+  to be compiled.
 
 ## YouTube player
 

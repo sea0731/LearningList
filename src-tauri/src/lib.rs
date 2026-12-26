@@ -1,6 +1,7 @@
 mod backup;
 mod commands;
 mod db;
+mod youtube;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -31,6 +32,7 @@ pub fn run() {
             backup::backup_list,
             backup::backup_prune,
             backup::backup_stage_restore,
+            youtube::youtube_video_meta,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
