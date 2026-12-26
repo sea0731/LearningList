@@ -43,12 +43,14 @@ CI green → merge PR to `main` → tick the box here.
 ## Phase 1 — Project Skeleton
 
 ### [ ] Step 1 — Create the Tauri project
-- [ ] 🤖 `create-tauri-app`: React + TypeScript + Vite; app name `LearningList`, identifier
-  `com.sea0731.learninglist`
-- [ ] 🤖 Add Tailwind, shadcn/ui, React Router, Prettier, ESLint, Vitest + Testing Library
-- [ ] 🤖 Folders: `src/` (UI: `app`, `components`, `features`, `lib`), `src-tauri/src/` (Rust:
-  `commands`, `secrets`, `clients`); see `docs/ARCHITECTURE.md`
-- [ ] 🤖 `npm run lint`, `npm test`, `cargo test`, `cargo clippy`, `npm run tauri build` pass
+- [x] 🤖 `create-tauri-app`: React + TypeScript + Vite; app name `LearningList`, identifier
+  `com.sea0731.learninglist` (Tauri 2.13, React 19, Vite 8, TypeScript 6)
+- [x] 🤖 Add Tailwind, shadcn/ui, React Router, Prettier, ESLint, Vitest + Testing Library
+  (Tailwind 4, shadcn/ui Nova preset, React Router 8, Vitest 5)
+- [x] 🤖 Folders: `src/` (UI: `app`, `components`, `features`, `lib`), `src-tauri/src/` (Rust:
+  `commands`; `secrets`, `clients` added in Steps 12–13); see [ARCHITECTURE.md](ARCHITECTURE.md)
+- [x] 🤖 `npm run lint`, `npm test`, `cargo test`, `cargo clippy`, `npm run tauri build` pass
+  (2 UI tests, 2 Rust tests; installer: NSIS 1.5 MB, MSI 2.2 MB)
 - [ ] 👤 `npm run tauri dev` → the app window opens
 - ✅ Window opens in dev; the built installer installs and starts the app
 

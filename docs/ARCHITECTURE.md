@@ -1,0 +1,70 @@
+# Architecture
+
+LearningList is a **Tauri 2** desktop app: a React UI running in the Windows WebView2 window,
+and a Rust backend in the same process. There is no server; data lives in a local SQLite file.
+
+```
+┌─────────────────────────── LearningList.exe ───────────────────────────┐
+│                                                                        │
+│  UI (WebView2)  — React + TypeScript + Vite                            │
+│    src/app        router, app frame                                    │
+│    src/features   one folder per feature (lessons, watch, chat, …)     │
+│    src/components shared components; ui/ = shadcn/ui (generated)       │
+│    src/lib        small helpers, typed wrappers around Tauri commands  │
+│        │                                                               │
+│        │ invoke("command", args)  /  Channel for streamed data         │
+│        ▼                                                               │
+│  Rust backend — src-tauri/src                                          │
+│    commands/      the only functions the UI can call                   │
+│    secrets/       Windows Credential Manager (keyring)      (Step 12)  │
+│    clients/       Claude, HackMD, YouTube HTTP clients      (Step 13+) │
+│    plugins        SQLite (tauri-plugin-sql), opener, …                 │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+          │                                     │
+   %APPDATA%\com.sea0731.learninglist\     api.anthropic.com, api.hackmd.io,
+   learninglist.db                          YouTube (oEmbed, Data API)
+```
+
+## Rules
+
+- **Secrets never reach the UI.** Keys and tokens are read only in Rust; the UI only learns
+  whether a key is set.
+- **Internet calls that need a secret run in Rust.** The UI asks through a command.
+- **Capabilities** (`src-tauri/capabilities/`) allow the UI only what it needs.
+- **Plugins before own Rust code**, to keep the Rust part small.
+- UI code imports with `@/…` (= `src/…`).
+
+## Folders
+
+| Path | What |
+|---|---|
+| `src/app/routes.tsx` | All pages; shared by the real router and by tests |
+| `src/features/<name>/` | Pages, components, hooks and tests of one feature |
+| `src/lib/` | Helpers and typed wrappers around Tauri commands (e.g. `appInfo.ts`) |
+| `src/components/ui/` | shadcn/ui components, added with `npx shadcn@latest add <name>` |
+| `src/test/setup.ts` | Vitest setup (jest-dom matchers, cleanup) |
+| `src-tauri/src/lib.rs` | Builds the Tauri app: plugins and command list |
+| `src-tauri/src/commands/` | Tauri commands, each with unit tests |
+| `src-tauri/tauri.conf.json` | App name, window, bundle (installer) settings |
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run tauri dev` | Run the app with hot reload |
+| `npm run tauri build` | Build the Windows installer (`src-tauri/target/release/bundle/`) |
+| `npm test` | Frontend tests (Vitest, jsdom) |
+| `npm run lint` / `typecheck` / `format:check` | ESLint / TypeScript / Prettier |
+| `npm run check:rust` | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` |
+
+## Testing
+
+- UI: Vitest + Testing Library. Tauri calls are mocked at the `src/lib` wrapper
+  (e.g. `vi.mock("@/lib/appInfo")`), so tests run without the Rust side.
+- Rust: unit tests next to the code (`#[cfg(test)]`); HTTP clients will be tested against a fake
+  server (`wiremock`).
+
+## YouTube player
+
+To be filled in by Step 2: which address the UI is served from and whether embeds play.
