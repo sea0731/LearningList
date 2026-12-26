@@ -1,0 +1,288 @@
+# LearningList — Roadmap
+
+Windows desktop app for learning from YouTube. A **lesson** is a list of videos; every video has
+exactly one **note**, shown on the left half of the window while the video plays on the right.
+Notes live in the app, or are synced with HackMD. Claude answers questions about the lesson.
+
+Tauri 2 (Rust backend, React + TypeScript + Vite frontend, Tailwind). Local only: data in one
+SQLite file on this PC, no server, no account needed to open the app. Installed with a normal
+Windows installer; started from the Start menu like any other app.
+
+**Legend:** 🤖 = Claude does it · 👤 = you do it · ✅ = how to verify before moving on
+
+**Workflow per step:** create `feature/step-N-...` branch → do the step → verify ✅ →
+CI green → merge PR to `main` → tick the box here.
+
+**Rules for the whole project**
+- Secrets (Anthropic key, HackMD token, Google refresh token) are stored in the **Windows
+  Credential Manager** (Rust `keyring` crate), never in the database and never sent to the UI.
+- Every call to the internet that needs a secret (Claude, HackMD, YouTube Data API) runs in
+  **Rust**. The UI asks Rust through Tauri commands and only gets results back.
+- Tauri **capabilities** allow the UI only what it needs: the SQL plugin, our own commands, and
+  opening links in the browser.
+- One video ↔ one note: the note is stored on the video's row (`lesson_items`), so there is never
+  a video without a note or a note with two videos.
+- Rust stays small: plugins first, own Rust code only for secrets and internet calls.
+
+---
+
+## Phase 0 — Environment & Repo
+
+### [ ] Step 0 — Tools, Git, GitHub
+- [x] 🤖 Check Node.js LTS, npm, Git, GitHub CLI; install what's missing
+  (Node 26.15, npm 11.21, Git updated 2.40 → 2.56.1, gh 2.106 logged in)
+- [x] 👤 Install **Rust** (`rustup`, MSVC toolchain) and **Microsoft C++ Build Tools**
+  ("Desktop development with C++"); WebView2 is already in Windows 11
+  (already installed; Rust updated 1.70 → 1.101.0)
+- [x] 🤖 `rustc --version`, `cargo --version`, Tauri's prerequisites check (`tauri info`: all ✔)
+- [x] 🤖 `git init`, `.gitignore` (incl. `target/`, `.env*`, `*.db`), `.gitattributes` (LF)
+- [x] 👤/🤖 **Private** GitHub repo `sea0731/LearningList`, first push; roadmap moves to `docs/`
+- [ ] 👤 Protect `main` (require PR + status checks — enabled after Step 3)
+- ✅ `cargo --version` and `node -v` work; repo visible on GitHub
+
+## Phase 1 — Project Skeleton
+
+### [ ] Step 1 — Create the Tauri project
+- [ ] 🤖 `create-tauri-app`: React + TypeScript + Vite; app name `LearningList`, identifier
+  `com.sea0731.learninglist`
+- [ ] 🤖 Add Tailwind, shadcn/ui, React Router, Prettier, ESLint, Vitest + Testing Library
+- [ ] 🤖 Folders: `src/` (UI: `app`, `components`, `features`, `lib`), `src-tauri/src/` (Rust:
+  `commands`, `secrets`, `clients`); see `docs/ARCHITECTURE.md`
+- [ ] 🤖 `npm run lint`, `npm test`, `cargo test`, `cargo clippy`, `npm run tauri build` pass
+- [ ] 👤 `npm run tauri dev` → the app window opens
+- ✅ Window opens in dev; the built installer installs and starts the app
+
+### [ ] Step 2 — YouTube player test (do this first, it's the riskiest part)
+**Rules**
+- YouTube embeds can refuse to play inside desktop apps (**error 153**) when the page's address
+  or `Referer` isn't one YouTube accepts. Tauri 2 on Windows serves the UI from
+  `http://tauri.localhost`.
+- [ ] 🤖 Test page with the YouTube IFrame Player API (`react-youtube`): play, pause, seek, read
+  the current time
+- [ ] 🤖 Try in `tauri dev` **and** in the installed build (they use different addresses)
+- [ ] 🤖 If it fails: serve the UI from `http://localhost:<port>` with `tauri-plugin-localhost`,
+  or set the `Referer`; note what worked in `docs/ARCHITECTURE.md`
+- [ ] 👤 Try 5 different videos, incl. a long one and one with "embedding allowed" only
+- ✅ Videos play, seek and report their time in the **installed** app
+
+### [ ] Step 3 — CI with GitHub Actions
+- [ ] 🤖 `.github/workflows/ci.yml` on `windows-latest`: format → lint → typecheck → `npm test`
+  → `cargo fmt --check`, `cargo clippy`, `cargo test` → `tauri build` (installer kept 7 days)
+- [ ] 🤖 Cache Rust builds (`Swatinem/rust-cache`) so CI stays under ~10 min
+- [ ] 👤 Make CI a required status check on `main`
+- ✅ Open a test PR → checks run and pass
+
+## Phase 2 — Local data
+
+### [ ] Step 4 — SQLite database
+**Rules**
+- The database file is `learninglist.db` in the app's data folder
+  (`%APPDATA%\com.sea0731.learninglist\`).
+- Changes to the tables only through numbered migrations; never edit an old one.
+- [ ] 🤖 `tauri-plugin-sql` (SQLite) with migrations registered in Rust
+- [ ] 🤖 Tables (UUID `id`, `created_at`, `updated_at`):
+  - `lessons`: title, description, last opened
+  - `lesson_items`: lesson, position, YouTube video ID, video title, channel, note source
+    (`local` / `hackmd`), note Markdown, HackMD note ID, HackMD last-seen time
+  - `chat_threads`, `chat_messages` (Phase 5)
+- [ ] 🤖 Repository layer in TypeScript (one file per table) + tests against an in-memory database
+- [ ] 🤖 `docs/DATA_MODEL.md`
+- ✅ Tests pass; data survives closing and reopening the app
+
+### [ ] Step 5 — Backup
+- [ ] 🤖 **Settings → Backup**: **Back up now** copies the database to a folder you choose (e.g. in
+  OneDrive or Google Drive); **Restore** from a backup file (asks first)
+- [ ] 🤖 Automatic backup on start, at most once a day, keeping the last 7
+- ✅ Delete a lesson, restore yesterday's backup → the lesson is back
+
+## Phase 3 — Lessons
+
+### [ ] Step 6 — App frame & lessons list
+- [ ] 🤖 Side bar: **Lessons**, **Search** (Phase 8), **Settings**
+- [ ] 🤖 **Lessons** page: cards with title, number of videos, last opened
+- [ ] 🤖 Create / rename / delete a lesson (delete asks first)
+- ✅ Create a lesson, restart the app → it's still there
+
+### [ ] Step 7 — Videos in a lesson
+**Rules**
+- Accepted links: `youtube.com/watch?v=`, `youtu.be/`, `youtube.com/shorts/`, `youtube.com/embed/`,
+  with or without `&t=` and `&list=`. Anything else shows an error.
+- Title and channel come from YouTube **oEmbed** (no API key), fetched in Rust. If it fails (e.g.
+  offline), the video ID is the title and it's fetched again later.
+- A new video gets a new note from the template below.
+- [ ] 🤖 One function that reads the video ID from a link; unit tests for every form above
+- [ ] 🤖 Lesson page: **Add video** (paste a link), list with thumbnail, title, channel
+- [ ] 🤖 Reorder by drag and drop, remove (deletes its note too, after asking)
+- [ ] 🤖 Note template:
+  ```markdown
+  # {video title}
+  > Source: {youtube url}
+
+  ## Summary
+  ## Key points
+  - [00:00]
+  ## Questions
+  ## Takeaways
+  ```
+- ✅ Paste each link form → the right video is added; reorder survives a restart
+
+## Phase 4 — Watch + note (the main screen)
+
+### [ ] Step 8 — Split view
+- [ ] 🤖 Watch page: **note on the left half, video on the right half**
+- [ ] 🤖 Divider that can be dragged; width remembered
+- [ ] 🤖 Narrow window: video on top, note below
+- [ ] 🤖 **Previous / Next** video in the lesson; back returns to the lesson page
+- [ ] 🤖 Window size and position remembered (`tauri-plugin-window-state`)
+- ✅ Open a video → note left, video right; drag the divider; Next opens the next video and its note
+
+### [ ] Step 9 — Note editor
+- [ ] 🤖 Markdown editor with preview (`@uiw/react-md-editor`)
+- [ ] 🤖 Autosave a second after typing stops; "Saved" / "Saving…" shown
+- [ ] 🤖 Closing the window or leaving the page saves first
+- ✅ Type, close the app right away, reopen → the text is still there
+
+### [ ] Step 10 — Timestamps
+**Rules**
+- A timestamp is written as `[mm:ss]` or `[h:mm:ss]` in the Markdown, so it's still readable in
+  HackMD.
+- [ ] 🤖 **Insert time** button and `Ctrl+Shift+T`: writes the player's current time at the cursor
+- [ ] 🤖 In the preview, a timestamp is a link: click → the video jumps there
+- [ ] 🤖 Unit tests: reading and writing times, over one hour, invalid text left alone
+- [ ] 👤 Use the app for a week of real learning before Phase 5
+- ✅ Insert a time, click it later → the video jumps to that moment
+
+### [ ] Step 11 — First release
+- [ ] 🤖 `.github/workflows/release.yml` (`tauri-action`): on tag `v*`, build the Windows
+  installer (NSIS `.exe`) and attach it to a GitHub Release
+- [ ] 🤖 `DEPLOY.md`: how to release, where the data and backups are
+- [ ] 👤 Release `v0.1.0`, install it, pin it to the taskbar
+- ✅ Installed app starts from the Start menu and keeps its data after reinstalling
+
+## Phase 5 — Claude study assistant
+
+**Rules**
+- You bring your own Anthropic API key (pasted in Settings, stored in Credential Manager).
+- Calls to Claude only from Rust: `POST https://api.anthropic.com/v1/messages` with
+  `"stream": true`, using `reqwest` + `eventsource-stream`. The text pieces are sent to the UI
+  through a Tauri `Channel`.
+- Claude gets: lesson title, video title and channel, the current note, the current video time,
+  and the chat so far. "Whole lesson" adds the other notes of the lesson.
+- No video transcripts at first: YouTube only lets a video's owner download captions.
+- The Claude API is paid per use, separately from a Claude.ai subscription.
+
+### [ ] Step 12 — Secrets & Anthropic key in Settings
+- [ ] 🤖 Rust `secrets` module: save / read / delete with `keyring` (Windows Credential Manager);
+  the UI can only ask "is a key set?" and "last 4 characters"
+- [ ] 🤖 **Settings → Claude**: paste the key → Rust checks it with a tiny call → saved;
+  **Remove key**; model choice
+- [ ] 👤 Create an API key at console.anthropic.com and set a monthly spend limit
+- ✅ A wrong key shows an error; a right key saves and shows `…abcd`; it's in Credential Manager,
+  not in the database
+
+### [ ] Step 13 — Claude client in Rust
+- [ ] 🤖 `ask_claude` command: streaming request, sends text pieces through a `Channel`
+- [ ] 🤖 Clear errors: wrong key (401), rate limit (429), overloaded (529), no internet; one retry
+  on 429 / 529
+- [ ] 🤖 **Stop**: cancels the running request
+- [ ] 🤖 Tests against a fake server (`wiremock`): streamed text, each error, cancel
+- ✅ `cargo test` green; a debug button streams a short answer into the window
+
+### [ ] Step 14 — Chat on the watch page
+- [ ] 🤖 Chat panel that opens over the note (or next to it in a wide window)
+- [ ] 🤖 Switch **This video / Whole lesson**; system prompt built in TypeScript, tested
+- [ ] 🤖 Answers shown as Markdown; timestamps in answers can be clicked, as in the note
+- [ ] 🤖 No key yet → the panel links to Settings
+- ✅ Ask "what is this video about?" → the answer streams in and uses your note
+
+### [ ] Step 15 — Save chats & quick actions
+- [ ] 🤖 Chats saved per video; **New chat**; list of earlier chats
+- [ ] 🤖 Quick actions: **Explain this part** (uses the current time), **Quiz me**, **Summarize my
+  note**
+- [ ] 🤖 **Add to note** on an answer: appends it under `## Questions`
+- [ ] 👤 Release `v0.2.0`
+- ✅ Close and reopen the video → the chat is still there; **Add to note** puts the answer in the note
+
+## Phase 6 — HackMD
+
+**Rules**
+- HackMD has no "Sign in with HackMD" for other apps. Linking = pasting a **personal API token**
+  (HackMD → Settings → API), stored in Credential Manager. Calls from Rust only.
+- HackMD pages are not shown in an iframe. The note's Markdown is loaded through the API
+  (`api.hackmd.io/v1`) and edited in the app's own editor.
+- Per video: the note is either **local** or **linked to one HackMD note**, never both.
+- Before saving to HackMD, the app checks whether the note was changed there since it was
+  loaded. If so, it asks instead of overwriting.
+- Offline: edits are kept locally and sent when HackMD can be reached again.
+
+### [ ] Step 16 — Link a HackMD account
+- [ ] 🤖 Rust HackMD client: `me`, list notes, get, create, update; tests against a fake server
+- [ ] 🤖 **Settings → HackMD**: paste token → check with `GET /v1/me` → saved; shows the HackMD
+  user name; **Disconnect**
+- [ ] 👤 Create a HackMD API token
+- ✅ A wrong token shows an error; a right one shows your HackMD name
+
+### [ ] Step 17 — Link notes
+- [ ] 🤖 In the note's menu: **Link HackMD note** (pick from your notes, with search) or **Create in
+  HackMD** (sends the current local note)
+- [ ] 🤖 **Unlink**: copies the HackMD text into the local note, then stops syncing
+- [ ] 🤖 **Open in HackMD** (opens the browser)
+- ✅ Create in HackMD → the note appears in your HackMD account
+
+### [ ] Step 18 — Sync with HackMD
+- [ ] 🤖 Load from HackMD when the video opens; save with `PATCH /v1/notes/<id>` on autosave
+- [ ] 🤖 Changed on HackMD meanwhile → show both versions: **Keep mine / Take HackMD's**
+- [ ] 🤖 Offline or token revoked → a clear message; the text is kept locally and sent later
+- [ ] 🤖 Tests: normal save, conflict, offline, token revoked
+- [ ] 👤 Release `v0.3.0`
+- ✅ Edit in the app → shows on HackMD; edit on HackMD, reopen the video → the app shows it
+
+## Phase 7 — YouTube account (optional)
+
+**Rules**
+- The only Google sign-in in the app, and only for importing playlists. The app works without it.
+- Google Cloud OAuth client of type **Desktop app**; sign-in opens the browser and returns to the
+  app on a `127.0.0.1` port (loopback + PKCE). Only the `youtube.readonly` scope.
+- The consent screen stays in *Testing* with you as the only test user, so Google doesn't have to
+  verify the app. Note: in Testing, refresh tokens expire after 7 days, so you reconnect then.
+- The refresh token is stored in Credential Manager.
+
+### [ ] Step 19 — Connect YouTube
+- [ ] 👤 Create a Google Cloud project, enable **YouTube Data API v3**, consent screen (External,
+  Testing, yourself as test user), **Desktop** OAuth client
+- [ ] 🤖 **Settings → YouTube → Connect**: browser sign-in, loopback redirect, token refresh in
+  Rust, retry once on 401
+- ✅ Connect → Settings shows your channel name; still works an hour later
+
+### [ ] Step 20 — Import a playlist as a lesson
+- [ ] 🤖 **Import playlist**: your playlists, or paste a playlist link
+- [ ] 🤖 Creates a lesson with all videos in order, each with a new note
+- [ ] 🤖 Importing the same playlist again only adds videos that are new
+- ✅ Import a playlist of 10 videos → a lesson with 10 videos in the same order
+
+## Phase 8 — Progress & search
+
+### [ ] Step 21 — Watch progress
+- [ ] 🤖 Remember the last position per video; opening it again continues there
+- [ ] 🤖 Mark a video **Done** (also automatically near the end); lesson cards show "3 / 10 done"
+- ✅ Stop halfway, restart the app, reopen → continues at the same place
+
+### [ ] Step 22 — Search notes
+- [ ] 🤖 **Search** page: across all notes and video titles (SQLite FTS5)
+- [ ] 🤖 Result → opens the video with its note; the found words are highlighted
+- [ ] 👤 Release `v0.4.0`
+- ✅ Search a word from a note → that video is found
+
+## Minor features
+
+- [ ] Dark / light / system theme
+- [ ] Keyboard shortcuts on the watch page (play/pause, insert time, next video)
+- [ ] Export a lesson as one Markdown file (all notes in order)
+- [ ] Auto-update from GitHub Releases (`tauri-plugin-updater`)
+
+## Later
+
+- [ ] Paste a transcript per video, for better Claude answers
+- [ ] Android version (Tauri 2 mobile) + syncing between PC and phone (e.g. through Google Drive,
+  as in Collection Tracker)
+- [ ] Export as PDF
