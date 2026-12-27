@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { lessonsRepo } from "@/data/lessons";
 import { lessonItemsRepo } from "@/data/lessonItems";
 import { createMemoryDb } from "@/test/memoryDb";
@@ -35,6 +35,9 @@ async function openVideo(note: string) {
   const box = await screen.findByRole("textbox", { name: "Note" });
   return { box: box as HTMLTextAreaElement };
 }
+
+// The page loads the editor lazily; load it once up front (slow on CI)
+beforeAll(() => import("./NoteEditor"), 30_000);
 
 describe("timestamps on the watch page", () => {
   it("Insert time writes the player's time at the cursor", async () => {
