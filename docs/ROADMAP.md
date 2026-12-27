@@ -182,9 +182,10 @@ CI green → merge PR to `main` → tick the box here.
 - ✅ Insert a time, click it later → the video jumps to that moment
 
 ### [ ] Step 11 — First release
-- [ ] 🤖 `.github/workflows/release.yml` (`tauri-action`): on tag `v*`, build the Windows
-  installer (NSIS `.exe`) and attach it to a GitHub Release
-- [ ] 🤖 `DEPLOY.md`: how to release, where the data and backups are
+- [x] 🤖 `.github/workflows/release.yml` (`tauri-action`): on tag `v*`, build the Windows
+  installer (NSIS `.exe`) and attach it to a GitHub Release (checks the tag matches the version;
+  `npm run version:set x.y.z` sets it in all five files)
+- [x] 🤖 [DEPLOY.md](DEPLOY.md): how to release, where the data and backups are
 - [ ] 👤 Release `v0.1.0`, install it, pin it to the taskbar
 - ✅ Installed app starts from the Start menu and keeps its data after reinstalling
 
