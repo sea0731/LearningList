@@ -111,9 +111,9 @@ CI green → merge PR to `main` → tick the box here.
 ## Phase 3 — Lessons
 
 ### [ ] Step 6 — App frame & lessons list
-- [ ] 🤖 Side bar: **Lessons**, **Search** (Phase 8), **Settings**
-- [ ] 🤖 **Lessons** page: cards with title, number of videos, last opened
-- [ ] 🤖 Create / rename / delete a lesson (delete asks first)
+- [x] 🤖 Side bar: **Lessons**, **Search** (Phase 8, shown as "Soon"), **Settings**
+- [x] 🤖 **Lessons** page: cards with title, number of videos, last opened (the app opens here)
+- [x] 🤖 Create / rename / delete a lesson (delete asks first); tests for each (12 UI tests)
 - ✅ Create a lesson, restart the app → it's still there
 
 ### [ ] Step 7 — Videos in a lesson
