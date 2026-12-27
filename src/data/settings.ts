@@ -4,7 +4,7 @@ import type { Db } from "./db";
 export type SettingKey =
   | "backupFolder"
   | "lastAutoBackupAt"
-  /** Share of the watch page's width for the note, e.g. "0.5". */
+  /** Share of the watch page's width for the video, e.g. "0.5". */
   | "watchSplit";
 
 export function settingsRepo(db: Db) {
