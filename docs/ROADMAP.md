@@ -64,15 +64,16 @@ CI green → merge PR to `main` → tick the box here.
 - [x] 🤖 Try in `tauri dev` **and** in the installed build (they use different addresses):
   all 4 test videos play and seek from `http://localhost:1420` and `http://tauri.localhost`
 - [x] 🤖 Not needed (no error 153). If it ever fails: serve the UI from `http://localhost:<port>`
-  with `tauri-plugin-localhost`,
-  or set the `Referer`; note what worked in `docs/ARCHITECTURE.md`
+  with `tauri-plugin-localhost`, or set the `Referer`; note what worked in `docs/ARCHITECTURE.md`
 - [ ] 👤 Try 5 different videos, incl. a long one and one with "embedding allowed" only
 - ✅ Videos play, seek and report their time in the **installed** app
 
 ### [ ] Step 3 — CI with GitHub Actions
-- [ ] 🤖 `.github/workflows/ci.yml` on `windows-latest`: format → lint → typecheck → `npm test`
-  → `cargo fmt --check`, `cargo clippy`, `cargo test` → `tauri build` (installer kept 7 days)
-- [ ] 🤖 Cache Rust builds (`Swatinem/rust-cache`) so CI stays under ~10 min
+- [x] 🤖 `.github/workflows/ci.yml` on `windows-latest`: format → lint → typecheck → `npm test`
+  → `cargo fmt --check`, `cargo clippy`, `cargo test` → `tauri build` (frontend checks on Ubuntu;
+  installer not uploaded: the account's artifact storage quota is full)
+- [x] 🤖 Cache Rust builds (`Swatinem/rust-cache`) so CI stays under ~10 min (first run 17 min
+  without cache)
 - [ ] 👤 Make CI a required status check on `main`
 - ✅ Open a test PR → checks run and pass
 
