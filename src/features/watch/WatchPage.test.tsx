@@ -120,19 +120,27 @@ describe("WatchPage", () => {
       "data-layout",
       "narrow",
     );
-    expect(screen.getByRole("region", { name: "Video" })).toHaveClass("order-1");
-    expect(screen.getByRole("region", { name: "Note" })).toHaveClass("order-3");
+    // Video first, note below
+    const video = screen.getByRole("region", { name: "Video" });
+    expect(video.compareDocumentPosition(screen.getByRole("region", { name: "Note" }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   });
 
-  it("in a wide window, the divider moves and its place is remembered", async () => {
+  it("in a wide window, the video is left, the divider moves and its place is remembered", async () => {
     windowIs("wide");
     const user = userEvent.setup();
     const { db, lesson, items } = await lessonWithVideos("aaaaaaaaaaa");
     const view = renderApp(watchPath(lesson.id, items[0].id), db);
 
-    const divider = await screen.findByRole("separator", { name: "Resize note and video" });
+    const divider = await screen.findByRole("separator", { name: "Resize video and note" });
     expect(divider).toHaveAttribute("aria-valuenow", "50");
-    expect(screen.getByRole("region", { name: "Note" })).toHaveStyle({ width: "50%" });
+    // Video on the left with the remembered width, note on the right
+    const video = screen.getByRole("region", { name: "Video" });
+    expect(video).toHaveStyle({ width: "50%" });
+    expect(video.compareDocumentPosition(screen.getByRole("region", { name: "Note" }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
 
     divider.focus();
     await user.keyboard("{ArrowLeft}{ArrowLeft}");
