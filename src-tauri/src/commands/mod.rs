@@ -1,5 +1,7 @@
 //! Tauri commands: the only functions the UI can call on the Rust side.
 
+pub mod selftest;
+
 use serde::Serialize;
 
 #[derive(Debug, Serialize, PartialEq, Eq)]

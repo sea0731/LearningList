@@ -7,6 +7,11 @@ vi.mock("@/lib/appInfo", () => ({
   getAppInfo: vi.fn().mockResolvedValue({ name: "LearningList", version: "0.1.0" }),
 }));
 
+vi.mock("@/lib/selfTest", () => ({
+  isSelfTestMode: vi.fn().mockResolvedValue(false),
+  reportSelfTest: vi.fn(),
+}));
+
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   return render(<RouterProvider router={router} />);

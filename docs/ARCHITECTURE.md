@@ -67,4 +67,23 @@ and a Rust backend in the same process. There is no server; data lives in a loca
 
 ## YouTube player
 
-To be filled in by Step 2: which address the UI is served from and whether embeds play.
+- Own small wrapper around the official IFrame Player API: `src/lib/youtube/iframeApi.ts`
+  (`loadYouTubeApi`, `createPlayer`, error code meanings). No `react-youtube`: we need the
+  player object directly (time, seek), and the wrapper is ~100 lines.
+- The UI is served from `http://localhost:1420` in `tauri dev` and from `http://tauri.localhost`
+  in the built app. **Both work with YouTube embeds as they are** (checked 2026-12-26, WebView2
+  159): no `tauri-plugin-localhost` or `Referer` change needed.
+- If embeds ever break (player error **153**), the fixes to try are, in order: serve the UI from
+  `http://localhost:<port>` with `tauri-plugin-localhost`, or set a `Referer` header.
+
+### Self-test
+
+`/debug/youtube` plays four test videos (short, 10 min, 4 h). Started with
+`LEARNINGLIST_SELFTEST_OUT=<file>`, the app opens that page, plays each video muted, checks that
+time advances and that seeking arrives, writes a JSON report to the file and exits:
+
+```sh
+LEARNINGLIST_SELFTEST_OUT=report.json npm run tauri dev           # dev (localhost:1420)
+npm run tauri build -- --no-bundle
+LEARNINGLIST_SELFTEST_OUT=report.json src-tauri/target/release/learninglist.exe   # built app
+```

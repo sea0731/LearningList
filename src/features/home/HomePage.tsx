@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { getAppInfo, type AppInfo } from "@/lib/appInfo";
 
 /** Placeholder start page until the lessons list exists (Step 6). */
@@ -20,6 +21,9 @@ export function HomePage() {
           v{info.version} · Rust backend connected
         </p>
       )}
+      <Link to="/debug/youtube" className="text-sm underline">
+        YouTube player test
+      </Link>
     </main>
   );
 }
