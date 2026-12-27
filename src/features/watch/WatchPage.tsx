@@ -17,10 +17,10 @@ import { neighbours, parseSplit } from "./split";
 import { SplitDivider } from "./SplitDivider";
 import { YouTubePlayer } from "./YouTubePlayer";
 
-/** Wide enough for note and video side by side; narrower: video on top, note below. */
+/** Wide enough for video and note side by side; narrower: video on top, note below. */
 const WIDE_QUERY = "(min-width: 900px)";
 
-/** The main screen: a video's note on the left, the video on the right. */
+/** The main screen: the video on the left, its note on the right. */
 export function WatchPage() {
   const { lessonId = "", itemId = "" } = useParams();
   const { lessons, items, settings } = useData();
@@ -119,7 +119,7 @@ function WatchLayout({
         </Button>
       </header>
 
-      {/* Same elements in both layouts (only their order and size change), so the player isn't
+      {/* Video first in both layouts (left when wide, on top when narrow), so the player isn't
           re-created when the window gets narrower or wider. */}
       <div
         ref={containerRef}
@@ -127,33 +127,14 @@ function WatchLayout({
         className={cn("flex min-h-0 flex-1", wide ? "flex-row" : "flex-col overflow-auto")}
       >
         <section
-          aria-label="Note"
-          className={cn("min-w-0", wide ? "order-1" : "order-3 flex-1")}
-          style={wide ? { width: `${split * 100}%` } : undefined}
-        >
-          <NotePanel key={item.id} itemId={item.id} getTime={getTime} onSeek={seek} />
-        </section>
-
-        {wide && (
-          <div className="order-2 flex">
-            <SplitDivider
-              containerRef={containerRef}
-              value={split}
-              onChange={setSplit}
-              onCommit={saveSplit}
-              onDragging={setDragging}
-            />
-          </div>
-        )}
-
-        <section
           aria-label="Video"
           className={cn(
-            "flex min-w-0 flex-col",
-            wide ? "order-3 flex-1 overflow-auto" : "order-1 shrink-0",
+            "flex min-w-0 shrink-0 flex-col",
+            wide && "overflow-auto",
             // The iframe would swallow the pointer while the divider is dragged
             dragging && "pointer-events-none select-none",
           )}
+          style={wide ? { width: `${split * 100}%` } : undefined}
         >
           <YouTubePlayer
             videoId={item.youtubeVideoId}
@@ -173,6 +154,23 @@ function WatchLayout({
               <ExternalLinkIcon /> YouTube
             </Button>
           </div>
+        </section>
+
+        {wide && (
+          <div className="flex">
+            <SplitDivider
+              containerRef={containerRef}
+              value={split}
+              onChange={setSplit}
+              onCommit={saveSplit}
+              onDragging={setDragging}
+            />
+          </div>
+        )}
+
+        {/* The editor scrolls by itself */}
+        <section aria-label="Note" className="min-w-0 flex-1">
+          <NotePanel key={item.id} itemId={item.id} getTime={getTime} onSeek={seek} />
         </section>
       </div>
     </div>

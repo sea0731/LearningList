@@ -1,4 +1,4 @@
-/** Share of the width the note gets on the watch page (the video gets the rest). */
+/** Share of the width the video gets on the watch page (the note gets the rest). */
 export const SPLIT_DEFAULT = 0.5;
 export const SPLIT_MIN = 0.2;
 export const SPLIT_MAX = 0.8;

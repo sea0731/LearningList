@@ -14,7 +14,7 @@ interface Props {
   onDragging?: (dragging: boolean) => void;
 }
 
-/** The bar between note and video. Drag it, or focus it and use ← → (Home resets to half). */
+/** The bar between video and note. Drag it, or focus it and use ← → (Home resets to half). */
 export function SplitDivider({ containerRef, value, onChange, onCommit, onDragging }: Props) {
   const dragging = useRef(false);
   const last = useRef(value);
@@ -66,7 +66,7 @@ export function SplitDivider({ containerRef, value, onChange, onCommit, onDraggi
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label="Resize note and video"
+      aria-label="Resize video and note"
       aria-valuemin={Math.round(SPLIT_MIN * 100)}
       aria-valuemax={Math.round(SPLIT_MAX * 100)}
       aria-valuenow={Math.round(value * 100)}
