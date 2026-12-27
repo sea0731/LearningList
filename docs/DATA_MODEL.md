@@ -1,0 +1,82 @@
+# Data model
+
+One SQLite file: `%APPDATA%\com.sea0731.learninglist\learninglist.db` (WAL journal mode).
+Tables are created by numbered migrations in `src-tauri/migrations/`; the SQL plugin runs pending
+ones when the app opens the database and records them in `_sqlx_migrations`.
+
+```
+lessons 1 ──< lesson_items 1 ──< chat_threads 1 ──< chat_messages
+   │                                  ▲
+   └──────────────< ──────────────────┘   (a thread without lesson_item_id = whole-lesson chat)
+
+settings (key → value)
+```
+
+Deleting a lesson deletes its videos, their notes and all chats (`ON DELETE CASCADE`).
+Deleting a video deletes its note and its chats.
+
+## Conventions
+
+- `id`: UUID text, made in the UI (`newId()`)
+- Times: ISO 8601 text in UTC, e.g. `2026-12-26T10:00:00.000Z` (`now()`)
+- Booleans: `INTEGER` 0 / 1
+- Column names `snake_case`; the TypeScript types use `camelCase` (mapped in `src/data/*.ts`)
+
+## Tables
+
+### `lessons`
+| Column | Type | Notes |
+|---|---|---|
+| `id` | TEXT PK | |
+| `title` | TEXT | required, trimmed |
+| `description` | TEXT | `''` if none |
+| `last_opened_at` | TEXT? | lessons list is sorted by this (or `created_at`), newest first |
+| `created_at`, `updated_at` | TEXT | |
+
+### `lesson_items` — a video and its note
+| Column | Type | Notes |
+|---|---|---|
+| `id` | TEXT PK | |
+| `lesson_id` | TEXT → `lessons` | cascade delete |
+| `position` | INTEGER | order in the lesson, 0-based |
+| `youtube_video_id` | TEXT | the 11-character id |
+| `video_title`, `channel` | TEXT | from YouTube oEmbed |
+| `meta_fetched` | 0 / 1 | 0 = title not fetched yet (offline); retried later |
+| `note_source` | `'local'` / `'hackmd'` | Phase 6 |
+| `note_markdown` | TEXT | the note (for HackMD notes: the last loaded / saved text) |
+| `hackmd_note_id`, `hackmd_seen_at` | TEXT? | Phase 6 |
+| `created_at`, `updated_at` | TEXT | |
+
+The note is a column of the video's row: **one video ↔ one note** by construction.
+
+### `chat_threads`, `chat_messages` (Phase 5)
+| Column | Type | Notes |
+|---|---|---|
+| `chat_threads.lesson_id` | TEXT → `lessons` | cascade |
+| `chat_threads.lesson_item_id` | TEXT? → `lesson_items` | cascade; NULL = whole lesson |
+| `chat_messages.thread_id` | TEXT → `chat_threads` | cascade |
+| `chat_messages.role` | `'user'` / `'assistant'` | |
+| `chat_messages.content` | TEXT | Markdown |
+
+### `settings`
+Small values such as the backup folder. **Secrets never go here** (they're in Windows Credential
+Manager). Keys are listed in `SettingKey` in `src/data/settings.ts`.
+
+## Code
+
+| File | What |
+|---|---|
+| `src/data/db.ts` | `Db` interface (`execute`, `select`, `$1` parameters), `newId`, `now` |
+| `src/data/tauriDb.ts` | `Db` on top of `@tauri-apps/plugin-sql` |
+| `src/data/lessons.ts`, `lessonItems.ts`, `settings.ts` | Repositories, one per table |
+| `src/app/DataProvider.tsx` | Gives pages the repositories: `const { lessons } = useData()` |
+| `src/test/memoryDb.ts` | In-memory SQLite (Node's `node:sqlite`) with the real migrations, for tests |
+
+## Rules
+
+- **One statement per write.** The plugin keeps a pool of connections, so `BEGIN … COMMIT` over
+  several calls may run on different connections. Multi-row changes are written as one statement
+  (e.g. `reorder` uses `UPDATE … SET position = CASE id … END`).
+- **Never edit a released migration.** Add `0002_….sql` and register it in
+  `src-tauri/src/db.rs`; a Rust test checks that every file is registered in order.
+- Backups use `VACUUM INTO` (consistent even in WAL mode), not a file copy (Step 5).
