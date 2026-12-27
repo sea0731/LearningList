@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon } from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -72,6 +72,14 @@ function WatchLayout({
   const containerRef = useRef<HTMLDivElement>(null);
   const [split, setSplit] = useState(initialSplit);
   const [dragging, setDragging] = useState(false);
+  const playerRef = useRef<YT.Player | null>(null);
+  const getTime = useCallback(() => playerRef.current?.getCurrentTime?.() ?? 0, []);
+  const seek = useCallback((seconds: number) => {
+    const player = playerRef.current;
+    if (!player) return;
+    player.seekTo(seconds, true);
+    player.playVideo();
+  }, []);
   const { index, previous, next } = neighbours(list, item.id);
 
   function saveSplit(value: number) {
@@ -123,7 +131,7 @@ function WatchLayout({
           className={cn("min-w-0", wide ? "order-1" : "order-3 flex-1")}
           style={wide ? { width: `${split * 100}%` } : undefined}
         >
-          <NotePanel key={item.id} itemId={item.id} />
+          <NotePanel key={item.id} itemId={item.id} getTime={getTime} onSeek={seek} />
         </section>
 
         {wide && (
@@ -147,7 +155,11 @@ function WatchLayout({
             dragging && "pointer-events-none select-none",
           )}
         >
-          <YouTubePlayer videoId={item.youtubeVideoId} className="aspect-video w-full" />
+          <YouTubePlayer
+            videoId={item.youtubeVideoId}
+            onPlayer={(p) => (playerRef.current = p)}
+            className="aspect-video w-full"
+          />
           <div className="flex items-start gap-2 p-3">
             <div className="min-w-0 flex-1">
               <div className="font-medium">{item.videoTitle}</div>
