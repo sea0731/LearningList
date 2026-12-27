@@ -149,11 +149,15 @@ CI green → merge PR to `main` → tick the box here.
 ## Phase 4 — Watch + note (the main screen)
 
 ### [ ] Step 8 — Split view
-- [ ] 🤖 Watch page: **note on the left half, video on the right half**
-- [ ] 🤖 Divider that can be dragged; width remembered
-- [ ] 🤖 Narrow window: video on top, note below
-- [ ] 🤖 **Previous / Next** video in the lesson; back returns to the lesson page
-- [ ] 🤖 Window size and position remembered (`tauri-plugin-window-state`)
+- [x] 🤖 Watch page: **note on the left half, video on the right half** (side bar hidden; opened by
+  clicking a video in the lesson)
+- [x] 🤖 Divider that can be dragged (or moved with ← →); width remembered (setting `watchSplit`,
+  20–80 %)
+- [x] 🤖 Narrow window (< 900 px): video on top, note below; the player isn't reloaded when the
+  layout switches
+- [x] 🤖 **Previous / Next** video in the lesson (same player, new video); back returns to the
+  lesson page
+- [x] 🤖 Window size and position remembered (`tauri-plugin-window-state`)
 - ✅ Open a video → note left, video right; drag the divider; Next opens the next video and its note
 
 ### [ ] Step 9 — Note editor

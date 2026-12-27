@@ -85,6 +85,10 @@ and a Rust backend in the same process. There is no server; data lives in a loca
 - The UI is served from `http://localhost:1420` in `tauri dev` and from `http://tauri.localhost`
   in the built app. **Both work with YouTube embeds as they are** (checked 2026-12-26, WebView2
   159): no `tauri-plugin-localhost` or `Referer` change needed.
+- On the watch page, `src/features/watch/YouTubePlayer.tsx` creates the player **once**;
+  Previous / Next load the other video into the same player (`cueVideoById`). Wide and narrow
+  layouts use the same elements (only CSS order and size change), so resizing the window doesn't
+  reload the video.
 - If embeds ever break (player error **153**), the fixes to try are, in order: serve the UI from
   `http://localhost:<port>` with `tauri-plugin-localhost`, or set a `Referer` header.
 
