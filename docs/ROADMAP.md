@@ -1,7 +1,7 @@
 # LearningList — Roadmap
 
 Windows desktop app for learning from YouTube. A **lesson** is a list of videos; every video has
-exactly one **note**, shown on the left half of the window while the video plays on the right.
+exactly one **note**, shown on the right half of the window while the video plays on the left.
 Notes live in the app, or are synced with HackMD. Claude answers questions about the lesson.
 
 Tauri 2 (Rust backend, React + TypeScript + Vite frontend, Tailwind). Local only: data in one
@@ -149,7 +149,7 @@ CI green → merge PR to `main` → tick the box here.
 ## Phase 4 — Watch + note (the main screen)
 
 ### [ ] Step 8 — Split view
-- [x] 🤖 Watch page: **note on the left half, video on the right half** (side bar hidden; opened by
+- [x] 🤖 Watch page: **video on the left half, note on the right half** (side bar hidden; opened by
   clicking a video in the lesson)
 - [x] 🤖 Divider that can be dragged (or moved with ← →); width remembered (setting `watchSplit`,
   20–80 %)
@@ -158,7 +158,7 @@ CI green → merge PR to `main` → tick the box here.
 - [x] 🤖 **Previous / Next** video in the lesson (same player, new video); back returns to the
   lesson page
 - [x] 🤖 Window size and position remembered (`tauri-plugin-window-state`)
-- ✅ Open a video → note left, video right; drag the divider; Next opens the next video and its note
+- ✅ Open a video → video left, note right; drag the divider; Next opens the next video and its note
 
 ### [ ] Step 9 — Note editor
 - [x] 🤖 Markdown editor with preview (`@uiw/react-md-editor`, with code highlighting; loaded when a
