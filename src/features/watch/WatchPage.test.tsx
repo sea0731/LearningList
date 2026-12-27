@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { lessonsRepo } from "@/data/lessons";
 import { lessonItemsRepo } from "@/data/lessonItems";
 import { settingsRepo } from "@/data/settings";
@@ -56,6 +56,10 @@ function windowIs(size: "wide" | "narrow") {
 }
 
 afterEach(() => vi.restoreAllMocks());
+
+// The page loads the editor lazily; load it once up front, so the first test doesn't have to wait
+// for it (slow on CI)
+beforeAll(() => import("./NoteEditor"), 30_000);
 
 describe("WatchPage", () => {
   it("opens from the lesson page with the note and the video", async () => {

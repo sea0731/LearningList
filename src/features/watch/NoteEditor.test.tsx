@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { lessonsRepo } from "@/data/lessons";
 import { lessonItemsRepo } from "@/data/lessonItems";
 import { runBeforeClose } from "@/lib/beforeClose";
@@ -41,6 +41,10 @@ async function lessonWithVideos(...videoIds: string[]) {
 
 const noteBox = () => screen.findByRole("textbox", { name: "Note" });
 const status = () => screen.getByRole("status");
+
+// The page loads the editor lazily; load it once up front, so the first test doesn't have to wait
+// for it (slow on CI)
+beforeAll(() => import("./NoteEditor"), 30_000);
 
 describe("NoteEditor", () => {
   it("saves a second after typing stops", async () => {
