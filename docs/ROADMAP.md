@@ -28,7 +28,7 @@ CI green → merge PR to `main` → tick the box here.
 
 ## Phase 0 — Environment & Repo
 
-### [ ] Step 0 — Tools, Git, GitHub
+### [x] Step 0 — Tools, Git, GitHub
 - [x] 🤖 Check Node.js LTS, npm, Git, GitHub CLI; install what's missing
   (Node 26.15, npm 11.21, Git updated 2.40 → 2.56.1, gh 2.106 logged in)
 - [x] 👤 Install **Rust** (`rustup`, MSVC toolchain) and **Microsoft C++ Build Tools**
@@ -37,12 +37,13 @@ CI green → merge PR to `main` → tick the box here.
 - [x] 🤖 `rustc --version`, `cargo --version`, Tauri's prerequisites check (`tauri info`: all ✔)
 - [x] 🤖 `git init`, `.gitignore` (incl. `target/`, `.env*`, `*.db`), `.gitattributes` (LF)
 - [x] 👤/🤖 **Private** GitHub repo `sea0731/LearningList`, first push; roadmap moves to `docs/`
-- [ ] 👤 Protect `main` (require PR + status checks — enabled after Step 3)
+- [x] 👤 ~~Protect `main`~~ — not available: a private repo needs GitHub Pro for branch protection.
+  Instead: merge a PR only when CI is green
 - ✅ `cargo --version` and `node -v` work; repo visible on GitHub
 
 ## Phase 1 — Project Skeleton
 
-### [ ] Step 1 — Create the Tauri project
+### [x] Step 1 — Create the Tauri project
 - [x] 🤖 `create-tauri-app`: React + TypeScript + Vite; app name `LearningList`, identifier
   `com.sea0731.learninglist` (Tauri 2.13, React 19, Vite 8, TypeScript 6)
 - [x] 🤖 Add Tailwind, shadcn/ui, React Router, Prettier, ESLint, Vitest + Testing Library
@@ -51,10 +52,10 @@ CI green → merge PR to `main` → tick the box here.
   `commands`; `secrets`, `clients` added in Steps 12–13); see [ARCHITECTURE.md](ARCHITECTURE.md)
 - [x] 🤖 `npm run lint`, `npm test`, `cargo test`, `cargo clippy`, `npm run tauri build` pass
   (2 UI tests, 2 Rust tests; installer: NSIS 1.5 MB, MSI 2.2 MB)
-- [ ] 👤 `npm run tauri dev` → the app window opens
+- [x] 👤 `npm run tauri dev` → the app window opens
 - ✅ Window opens in dev; the built installer installs and starts the app
 
-### [ ] Step 2 — YouTube player test (do this first, it's the riskiest part)
+### [x] Step 2 — YouTube player test (do this first, it's the riskiest part)
 **Rules**
 - YouTube embeds can refuse to play inside desktop apps (**error 153**) when the page's address
   or `Referer` isn't one YouTube accepts. Tauri 2 on Windows serves the UI from
@@ -65,21 +66,22 @@ CI green → merge PR to `main` → tick the box here.
   all 4 test videos play and seek from `http://localhost:1420` and `http://tauri.localhost`
 - [x] 🤖 Not needed (no error 153). If it ever fails: serve the UI from `http://localhost:<port>`
   with `tauri-plugin-localhost`, or set the `Referer`; note what worked in `docs/ARCHITECTURE.md`
-- [ ] 👤 Try 5 different videos, incl. a long one and one with "embedding allowed" only
+- [x] 👤 Try 5 different videos, incl. a long one and one with "embedding allowed" only
 - ✅ Videos play, seek and report their time in the **installed** app
 
-### [ ] Step 3 — CI with GitHub Actions
+### [x] Step 3 — CI with GitHub Actions
 - [x] 🤖 `.github/workflows/ci.yml` on `windows-latest`: format → lint → typecheck → `npm test`
   → `cargo fmt --check`, `cargo clippy`, `cargo test` → `tauri build` (frontend checks on Ubuntu;
   installer not uploaded: the account's artifact storage quota is full)
 - [x] 🤖 Cache Rust builds (`Swatinem/rust-cache`) so CI stays under ~10 min (first run 17 min
   without cache)
-- [ ] 👤 Make CI a required status check on `main`
+- [x] 👤 ~~Make CI a required status check on `main`~~ — not available (see Step 0); merge only
+  when both CI jobs are green
 - ✅ Open a test PR → checks run and pass
 
 ## Phase 2 — Local data
 
-### [ ] Step 4 — SQLite database
+### [x] Step 4 — SQLite database
 **Rules**
 - The database file is `learninglist.db` in the app's data folder
   (`%APPDATA%\com.sea0731.learninglist\`).
@@ -98,7 +100,7 @@ CI green → merge PR to `main` → tick the box here.
 - [x] 🤖 [DATA_MODEL.md](DATA_MODEL.md)
 - ✅ Tests pass; data survives closing and reopening the app
 
-### [ ] Step 5 — Backup
+### [x] Step 5 — Backup
 - [x] 🤖 **Settings → Backup**: **Back up now** copies the database to a folder you choose (e.g. in
   OneDrive or Google Drive); **Restore** from a backup file (asks first)
 - [x] 🤖 Automatic backup on start, at most once a day, keeping the last 7 (only when there is at
@@ -110,13 +112,13 @@ CI green → merge PR to `main` → tick the box here.
 
 ## Phase 3 — Lessons
 
-### [ ] Step 6 — App frame & lessons list
+### [x] Step 6 — App frame & lessons list
 - [x] 🤖 Side bar: **Lessons**, **Search** (Phase 8, shown as "Soon"), **Settings**
 - [x] 🤖 **Lessons** page: cards with title, number of videos, last opened (the app opens here)
 - [x] 🤖 Create / rename / delete a lesson (delete asks first); tests for each (12 UI tests)
 - ✅ Create a lesson, restart the app → it's still there
 
-### [ ] Step 7 — Videos in a lesson
+### [x] Step 7 — Videos in a lesson
 **Rules**
 - Accepted links: `youtube.com/watch?v=`, `youtu.be/`, `youtube.com/shorts/`, `youtube.com/embed/`,
   with or without `&t=` and `&list=`. Anything else shows an error.
