@@ -67,7 +67,9 @@ describe("WatchPage", () => {
 
     expect(router.state.location.pathname).toBe(watchPath(lesson.id, items[0].id));
     expect(await screen.findByRole("heading", { name: "Video aaaaaaaaaaa" })).toBeInTheDocument();
-    expect(screen.getByTestId("note-text")).toHaveTextContent("Note for aaaaaaaaaaa");
+    expect(await screen.findByRole("textbox", { name: "Note" })).toHaveValue(
+      "Note for aaaaaaaaaaa",
+    );
     expect(screen.getByText("1 / 2")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Previous/ })).toBeDisabled();
     await waitFor(() => expect(createPlayer).toHaveBeenCalledTimes(1));
@@ -84,7 +86,9 @@ describe("WatchPage", () => {
 
     await user.click(await screen.findByRole("button", { name: /Next/ }));
     expect(await screen.findByRole("heading", { name: "Video bbbbbbbbbbb" })).toBeInTheDocument();
-    expect(screen.getByTestId("note-text")).toHaveTextContent("Note for bbbbbbbbbbb");
+    expect(await screen.findByRole("textbox", { name: "Note" })).toHaveValue(
+      "Note for bbbbbbbbbbb",
+    );
     expect(router.state.location.pathname).toBe(watchPath(lesson.id, items[1].id));
     expect(screen.getByRole("button", { name: /Next/ })).toBeDisabled();
     await waitFor(() => expect(fakePlayer.cueVideoById).toHaveBeenCalledWith("bbbbbbbbbbb"));

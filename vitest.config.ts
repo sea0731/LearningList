@@ -7,6 +7,8 @@ export default defineConfig((env) =>
       environment: "jsdom",
       setupFiles: ["./src/test/setup.ts"],
       include: ["src/**/*.test.{ts,tsx}"],
+      // The Markdown editor imports its CSS files; Vite has to handle those, not Node
+      server: { deps: { inline: [/@uiw\//] } },
     },
   }),
 );

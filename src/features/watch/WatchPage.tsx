@@ -120,10 +120,10 @@ function WatchLayout({
       >
         <section
           aria-label="Note"
-          className={cn("min-w-0", wide ? "order-1 overflow-auto" : "order-3 flex-1")}
+          className={cn("min-w-0", wide ? "order-1" : "order-3 flex-1")}
           style={wide ? { width: `${split * 100}%` } : undefined}
         >
-          <NotePanel key={item.id} item={item} />
+          <NotePanel key={item.id} itemId={item.id} />
         </section>
 
         {wide && (

@@ -77,6 +77,16 @@ and a Rust backend in the same process. There is no server; data lives in a loca
 - HTTP from Rust: `reqwest` with Windows' own TLS (`native-tls`), so no C crypto library has
   to be compiled.
 
+## Saving notes
+
+- `useAutosave` (`src/features/watch/`) saves a second after typing stops, when the editor goes
+  away (other video, other page) and before the window closes.
+- Closing the window: `installCloseGuard()` (`src/lib/closeGuard.ts`) listens for the close
+  request, runs everything registered with `onBeforeClose()` (at most 3 s), then closes the
+  window. That needs the `core:window:allow-destroy` permission.
+- Saves of one note go through `queueSave`, one after another; `savesDone(id)` waits for them
+  before the note is read again.
+
 ## YouTube player
 
 - Own small wrapper around the official IFrame Player API: `src/lib/youtube/iframeApi.ts`

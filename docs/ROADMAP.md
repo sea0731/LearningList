@@ -161,9 +161,12 @@ CI green → merge PR to `main` → tick the box here.
 - ✅ Open a video → note left, video right; drag the divider; Next opens the next video and its note
 
 ### [ ] Step 9 — Note editor
-- [ ] 🤖 Markdown editor with preview (`@uiw/react-md-editor`)
-- [ ] 🤖 Autosave a second after typing stops; "Saved" / "Saving…" shown
-- [ ] 🤖 Closing the window or leaving the page saves first
+- [x] 🤖 Markdown editor with preview (`@uiw/react-md-editor`, with code highlighting; loaded when a
+  video is first opened, so the app still starts fast)
+- [x] 🤖 Autosave a second after typing stops; "Saved" / "Saving…" shown ("Couldn't save" + a
+  message on errors; the next change tries again)
+- [x] 🤖 Closing the window or leaving the page saves first (saves of one note run in order; a note
+  is read only after its saves finished)
 - ✅ Type, close the app right away, reopen → the text is still there
 
 ### [ ] Step 10 — Timestamps
