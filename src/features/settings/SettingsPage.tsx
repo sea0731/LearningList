@@ -97,9 +97,11 @@ export function SettingsPage() {
   async function onConfirmRestore() {
     if (!restorePath) return;
     try {
-      // Close the database so it can be swapped; the app restarts right after
-      await data.db.close?.();
+      // First, so that the database is still open if the file is refused
       await backupCommands.stageRestore(restorePath);
+      // Close the database so it can be swapped. Restart even if that fails: the backup is staged
+      await data.db.close?.().catch(() => {});
+      await backupCommands.restart();
     } catch (e) {
       toast.error(`Restore failed: ${String(e)}`);
       setRestorePath(null);

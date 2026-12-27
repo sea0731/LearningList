@@ -4,9 +4,9 @@
 //!   the database is in use). Rust only picks the path, lists the files and deletes old ones.
 //! - Restoring can't replace a database that is open, so it happens in two parts:
 //!   [`backup_stage_restore`] checks the file, copies it next to the database as
-//!   `learninglist.db.restore` and restarts the app; on the next start [`apply_pending_restore`]
-//!   swaps it in before the database is opened. The old database is kept as
-//!   `learninglist.db.before-restore`.
+//!   `learninglist.db.restore`; then the UI closes the database and calls [`backup_restart`]. On
+//!   the next start [`apply_pending_restore`] swaps it in before the database is opened. The old
+//!   database is kept as `learninglist.db.before-restore`.
 //!
 //! File names: `learninglist-YYYYMMDD-HHMMSS.db` (Back up now) and
 //! `learninglist-auto-YYYYMMDD-HHMMSS.db` (automatic). Only automatic ones are deleted.
@@ -66,10 +66,15 @@ pub fn backup_prune(folder: String, keep: usize) -> Result<Vec<String>, String> 
     prune(Path::new(&folder), keep)
 }
 
-/// Checks the file, puts it aside for the next start and restarts the app.
+/// Checks the file and puts a copy aside for the next start. The database can stay open.
 #[tauri::command]
 pub fn backup_stage_restore(app: AppHandle, path: String) -> Result<(), String> {
-    stage_restore(Path::new(&path), &config_dir(&app)?)?;
+    stage_restore(Path::new(&path), &config_dir(&app)?)
+}
+
+/// Restarts the app, so a staged backup is swapped in.
+#[tauri::command]
+pub fn backup_restart(app: AppHandle) {
     app.restart();
 }
 

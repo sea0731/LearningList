@@ -32,6 +32,7 @@ pub fn run() {
             backup::backup_list,
             backup::backup_prune,
             backup::backup_stage_restore,
+            backup::backup_restart,
             youtube::youtube_video_meta,
         ])
         .run(tauri::generate_context!())

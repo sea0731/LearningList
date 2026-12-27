@@ -88,6 +88,6 @@ Manager). Keys are listed in `SettingKey` in `src/data/settings.ts`.
 | Folder | `settings.backupFolder`, default `%APPDATA%\com.sea0731.learninglist\backups` |
 | Back up now | `learninglist-YYYYMMDD-HHMMSS.db`, never deleted automatically |
 | Automatic | on start, once a day if there's at least one lesson: `learninglist-auto-….db`, last 7 kept |
-| Restore | Rust checks the file is SQLite, copies it to `learninglist.db.restore`, restarts the app; at start (before the database opens) it's swapped in and the old database is kept as `learninglist.db.before-restore` |
+| Restore | Rust checks the file is SQLite, copies it to `learninglist.db.restore`; the UI closes the database and restarts the app; at start (before the database opens) it's swapped in and the old database is kept as `learninglist.db.before-restore` |
 
 Code: `src/features/settings/backup.ts` (UI side), `src-tauri/src/backup.rs` (files, restore).

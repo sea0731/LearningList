@@ -20,6 +20,7 @@ vi.mock("@/lib/backup", () => ({
     list: vi.fn().mockResolvedValue([]),
     prune: vi.fn().mockResolvedValue([]),
     stageRestore: vi.fn().mockResolvedValue(undefined),
+    restart: vi.fn().mockResolvedValue(undefined),
   },
 }));
 

@@ -15,8 +15,10 @@ export const backupCommands = {
     invoke<string>("backup_prepare", { folder, fileName }),
   list: (folder: string) => invoke<BackupFile[]>("backup_list", { folder }),
   prune: (folder: string, keep: number) => invoke<string[]>("backup_prune", { folder, keep }),
-  /** Checks the file and restarts the app; the backup is swapped in on the next start. */
+  /** Checks the file and puts a copy aside; it's swapped in on the next start. */
   stageRestore: (path: string) => invoke<void>("backup_stage_restore", { path }),
+  /** Restarts the app. */
+  restart: () => invoke<void>("backup_restart"),
 };
 
 export type BackupCommands = typeof backupCommands;

@@ -34,6 +34,7 @@ beforeEach(() => {
     list: vi.fn().mockResolvedValue([]),
     prune: vi.fn().mockResolvedValue([]),
     stageRestore: vi.fn(),
+    restart: vi.fn(),
   };
 });
 
