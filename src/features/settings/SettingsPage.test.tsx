@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { backupCommands } from "@/lib/backup";
 import { dialogs } from "@/lib/dialogs";
+import { createMemoryDb } from "@/test/memoryDb";
 import { renderApp } from "@/test/renderApp";
 
 const backups = [
@@ -63,7 +64,9 @@ describe("SettingsPage", () => {
   it("asks before restoring, then restores", async () => {
     const user = userEvent.setup();
     vi.mocked(backupCommands.list).mockResolvedValue(backups);
-    renderApp("/settings");
+    const db = createMemoryDb();
+    const close = vi.fn().mockResolvedValue(undefined);
+    renderApp("/settings", { ...db, close });
 
     const list = await screen.findByRole("list", { name: "Backups" });
     await user.click(within(list).getAllByRole("button", { name: "Restore" })[1]);
@@ -73,8 +76,31 @@ describe("SettingsPage", () => {
     expect(backupCommands.stageRestore).not.toHaveBeenCalled();
 
     await user.click(within(dialog).getByRole("button", { name: "Restore and restart" }));
-    await waitFor(() => expect(backupCommands.stageRestore).toHaveBeenCalledWith(backups[1].path));
+    await waitFor(() => expect(backupCommands.restart).toHaveBeenCalledOnce());
+    expect(backupCommands.stageRestore).toHaveBeenCalledWith(backups[1].path);
+    const order = [backupCommands.stageRestore, close, backupCommands.restart].map(
+      (f) => vi.mocked(f).mock.invocationCallOrder[0],
+    );
+    expect(order).toEqual([...order].sort((a, b) => a - b));
     vi.mocked(backupCommands.list).mockResolvedValue([]);
+  });
+
+  it("keeps the database open when the file is refused", async () => {
+    const user = userEvent.setup();
+    vi.mocked(dialogs.pickBackupFile).mockResolvedValueOnce("E:\\notes.db");
+    vi.mocked(backupCommands.stageRestore).mockRejectedValueOnce("not a LearningList backup");
+    const close = vi.fn().mockResolvedValue(undefined);
+    renderApp("/settings", { ...createMemoryDb(), close });
+
+    await user.click(await screen.findByRole("button", { name: "Restore from file…" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: "Restore and restart" }));
+
+    expect(
+      await screen.findByText(/Restore failed: not a LearningList backup/),
+    ).toBeInTheDocument();
+    expect(close).not.toHaveBeenCalled();
+    expect(backupCommands.restart).not.toHaveBeenCalled();
   });
 
   it("cancelling the restore does nothing", async () => {

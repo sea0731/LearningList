@@ -20,6 +20,7 @@ vi.mock("@/lib/backup", () => ({
     list: vi.fn().mockResolvedValue([]),
     prune: vi.fn().mockResolvedValue([]),
     stageRestore: vi.fn().mockResolvedValue(undefined),
+    restart: vi.fn().mockResolvedValue(undefined),
   },
 }));
 
@@ -28,6 +29,17 @@ vi.mock("@/lib/dialogs", () => ({
     pickFolder: vi.fn().mockResolvedValue(null),
     pickBackupFile: vi.fn().mockResolvedValue(null),
   },
+}));
+
+vi.mock("@/lib/youtube/meta", () => ({
+  fetchVideoMeta: vi.fn(async (videoId: string) => ({
+    ok: true,
+    meta: { title: `Video ${videoId}`, channel: "Some channel" },
+  })),
+}));
+
+vi.mock("@tauri-apps/plugin-opener", () => ({
+  openUrl: vi.fn().mockResolvedValue(undefined),
 }));
 
 // Radix UI (dialogs, menus) uses these browser APIs that jsdom lacks
