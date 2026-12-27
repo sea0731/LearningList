@@ -201,4 +201,5 @@ fn apply_restore_in(config_dir: &Path) -> Result<bool, String> {
 }
 
 #[cfg(test)]
+#[path = "tests/backup_tests.rs"]
 mod tests;

@@ -48,4 +48,5 @@ fn write_report(out: &Path, report: &serde_json::Value) -> Result<(), String> {
 }
 
 #[cfg(test)]
+#[path = "../tests/selftest_tests.rs"]
 mod tests;

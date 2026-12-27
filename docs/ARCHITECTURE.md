@@ -71,7 +71,7 @@ and a Rust backend in the same process. There is no server; data lives in a loca
   (`src/test/memoryDb.ts`); `renderApp(path)` renders the whole app with one.
 - UI: Vitest + Testing Library. Tauri calls are mocked at the `src/lib` wrapper
   (e.g. `vi.mock("@/lib/appInfo")`), so tests run without the Rust side.
-- Rust: unit tests in a `tests.rs` per module (`backup.rs` → `backup/tests.rs`);
+- Rust: unit tests in `src-tauri/src/tests/`, one file per module (`backup.rs` → `backup_tests.rs`);
   HTTP clients are tested against a fake server (`wiremock`). Tests that need the real internet are `#[ignore]`d:
   `cargo test -- --ignored`.
 - HTTP from Rust: `reqwest` with Windows' own TLS (`native-tls`), so no C crypto library has

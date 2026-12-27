@@ -23,4 +23,5 @@ pub fn migrations() -> Vec<Migration> {
 }
 
 #[cfg(test)]
+#[path = "tests/db_tests.rs"]
 mod tests;

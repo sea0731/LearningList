@@ -88,4 +88,5 @@ async fn fetch_meta(
 }
 
 #[cfg(test)]
+#[path = "tests/youtube_tests.rs"]
 mod tests;
