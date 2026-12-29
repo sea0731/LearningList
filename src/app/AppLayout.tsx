@@ -50,13 +50,9 @@ export function AppLayout() {
           <NavLink to="/lessons" className={navItem}>
             <BookOpenIcon className="size-4" /> Lessons
           </NavLink>
-          <span
-            className="text-sidebar-foreground/40 flex cursor-default items-center gap-2 px-3 py-2 text-sm"
-            title="Search comes in Phase 8"
-          >
+          <NavLink to="/search" className={navItem}>
             <SearchIcon className="size-4" /> Search
-            <span className="ml-auto text-xs">Soon</span>
-          </span>
+          </NavLink>
           <NavLink to="/settings" className={navItem}>
             <SettingsIcon className="size-4" /> Settings
           </NavLink>

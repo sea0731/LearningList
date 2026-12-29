@@ -3,6 +3,7 @@ import { AppLayout } from "@/app/AppLayout";
 import { YouTubeDebugPage } from "@/features/debug/YouTubeDebugPage";
 import { LessonPage } from "@/features/lessons/LessonPage";
 import { LessonsPage } from "@/features/lessons/LessonsPage";
+import { SearchPage } from "@/features/search/SearchPage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 import { WatchPage } from "@/features/watch/WatchPage";
 
@@ -25,6 +26,7 @@ export const routes: RouteObject[] = [
         element: <WatchPage />,
         handle: { fullWidth: true } satisfies RouteHandle,
       },
+      { path: "/search", element: <SearchPage /> },
       { path: "/settings", element: <SettingsPage /> },
       { path: "/debug/youtube", element: <YouTubeDebugPage /> },
       { path: "*", element: <Navigate to="/lessons" replace /> },

@@ -1,5 +1,7 @@
 import { lazy, Suspense, useState, type RefObject } from "react";
+import { useSearchParams } from "react-router";
 import { useData } from "@/app/DataProvider";
+import { searchWords } from "@/data/search";
 import { HackmdMenu } from "@/features/hackmd/HackmdMenu";
 import { SyncStatus } from "@/features/hackmd/SyncStatus";
 import { useHackmdSync } from "@/features/hackmd/useHackmdSync";
@@ -20,6 +22,9 @@ export function NotePanel({
   "getTime" | "onSeek"
 >) {
   const { items } = useData();
+  // Opened from a search result (`?q=`): the editor selects the first found word
+  const [params] = useSearchParams();
+  const query = params.get("q") ?? "";
   // Bumped when the text was replaced outside the editor (HackMD link, unlink)
   const [version, setVersion] = useState(0);
   const note = useAsync(async () => {
@@ -62,6 +67,7 @@ export function NotePanel({
         onSaved={sync.schedule}
         // While HackMD is checked for a newer text, typing could get lost
         readOnly={linked && sync.state.phase === "checking"}
+        highlight={query ? searchWords(query) : undefined}
         {...player}
       />
     </Suspense>

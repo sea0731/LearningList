@@ -1,7 +1,9 @@
 import {
   useCallback,
+  useEffect,
   useImperativeHandle,
   useMemo,
+  useRef,
   type ComponentProps,
   type ReactNode,
   type Ref,
@@ -11,6 +13,7 @@ import rehypeSanitize from "rehype-sanitize";
 import { CheckIcon, ClockIcon, LoaderIcon, TriangleAlertIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useData } from "@/app/DataProvider";
+import { firstHit } from "@/features/search/highlight";
 import { cn } from "@/lib/utils";
 import { addToQuestions } from "./noteQuestions";
 import { PreviewLink } from "./PreviewLink";
@@ -34,6 +37,8 @@ export interface NoteEditorProps {
   onSaved?: () => void;
   /** No typing for now (e.g. while HackMD is checked for a newer text). */
   readOnly?: boolean;
+  /** Search words (from a search result): the first one found is selected in the note. */
+  highlight?: string[];
 }
 
 export interface NoteHandle {
@@ -55,7 +60,9 @@ export function NoteEditor({
   header,
   onSaved,
   readOnly = false,
+  highlight,
 }: NoteEditorProps) {
+  const boxRef = useRef<HTMLDivElement>(null);
   const { items } = useData();
   const save = useCallback(
     async (text: string) => {
@@ -78,6 +85,23 @@ export function NoteEditor({
     [setText, getText, flush],
   );
 
+  // Opened from a search result: select the first found word and scroll to it
+  const highlightKey = highlight?.join(" ") ?? "";
+  useEffect(() => {
+    const textarea = boxRef.current?.querySelector("textarea");
+    const hit = highlightKey ? firstHit(initial, highlightKey.split(" ")) : null;
+    if (!textarea || !hit) return;
+    textarea.focus({ preventScroll: true });
+    textarea.setSelectionRange(hit.index, hit.index + hit.length);
+    // The editor grows with its text and its box scrolls: scroll to the found line
+    const area = textarea.closest(".w-md-editor-area");
+    if (area) {
+      const lines = initial.split("\n").length;
+      const line = initial.slice(0, hit.index).split("\n").length - 1;
+      area.scrollTop = Math.max(0, (line / lines) * area.scrollHeight - area.clientHeight / 3);
+    }
+  }, [highlightKey, initial]);
+
   // `getTime` and `onSeek` are stable (useCallback in the watch page), so these are made once
   const commands = useMemo<ICommand[]>(
     () => [insertTimeCommand(getTime), ...getCommands()],
@@ -97,7 +121,7 @@ export function NoteEditor({
   );
 
   return (
-    <div className="flex h-full min-h-96 flex-col" data-color-mode="light">
+    <div ref={boxRef} className="flex h-full min-h-96 flex-col" data-color-mode="light">
       <div className="flex h-8 shrink-0 items-center gap-2 px-3">
         {header}
         <span className="ml-auto">

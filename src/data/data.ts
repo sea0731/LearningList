@@ -2,6 +2,7 @@ import { chatsRepo } from "./chats";
 import type { Db } from "./db";
 import { lessonsRepo } from "./lessons";
 import { lessonItemsRepo } from "./lessonItems";
+import { searchRepo } from "./search";
 import { settingsRepo } from "./settings";
 
 /** Everything pages need to read and write data. */
@@ -10,6 +11,7 @@ export interface Data {
   lessons: ReturnType<typeof lessonsRepo>;
   items: ReturnType<typeof lessonItemsRepo>;
   settings: ReturnType<typeof settingsRepo>;
+  search: ReturnType<typeof searchRepo>;
   chats: ReturnType<typeof chatsRepo>;
 }
 
@@ -20,6 +22,7 @@ export function createData(db: Db): Data {
     lessons: lessonsRepo(db),
     items: lessonItemsRepo(db),
     settings: settingsRepo(db),
+    search: searchRepo(db),
     chats: chatsRepo(db),
   };
 }
