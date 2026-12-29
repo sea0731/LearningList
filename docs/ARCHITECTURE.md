@@ -116,3 +116,16 @@ LEARNINGLIST_SELFTEST_OUT=report.json npm run tauri dev           # dev (localho
 npm run tauri build -- --no-bundle
 LEARNINGLIST_SELFTEST_OUT=report.json src-tauri/target/release/learninglist.exe   # built app
 ```
+
+## AI assistant
+
+- The key lives in Windows Credential Manager (`src-tauri/src/secrets.rs`); only Rust reads it,
+  and it travels only in the `x-goog-api-key` header. The UI sees its last 4 characters.
+- `ai_ask` streams the answer through a Tauri `Channel` (`AskEvent`: `text` pieces, `retrying`),
+  and resolves with how it ended. `ai_cancel(requestId)` stops it.
+- The chat (`src/features/chat/`) builds the **system prompt in TypeScript**
+  (`systemPrompt.ts`): the lesson, the open video and the player's time, and the notes of
+  **This video** or the **Whole lesson** (cut to about 100,000 characters). The AI can't watch
+  the video; it only reads titles and notes.
+- Answers are Markdown, shown with the note editor's preview code and the same plugins:
+  `rehype-sanitize` first, then timestamps become links that jump the video.
