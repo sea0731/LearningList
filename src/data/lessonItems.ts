@@ -121,6 +121,39 @@ export function lessonItemsRepo(db: Db) {
     },
 
     /**
+     * Links the note to a HackMD note: from now on its text comes from HackMD (`content`, kept
+     * here as a copy). `seenAt` is HackMD's lastChangedAt of that text.
+     */
+    async linkHackmd(
+      id: string,
+      link: { noteId: string; content: string; seenAt: string | null },
+    ): Promise<void> {
+      await db.execute(
+        `UPDATE lesson_items
+         SET note_source = 'hackmd', hackmd_note_id = $2, note_markdown = $3, hackmd_seen_at = $4,
+             updated_at = $5
+         WHERE id = $1`,
+        [id, link.noteId, link.content, link.seenAt, now()],
+      );
+    },
+
+    /** Stops syncing: the note becomes local again, with `content` as its text. */
+    async unlinkHackmd(id: string, content: string): Promise<void> {
+      await db.execute(
+        `UPDATE lesson_items
+         SET note_source = 'local', hackmd_note_id = NULL, hackmd_seen_at = NULL,
+             note_markdown = $2, updated_at = $3
+         WHERE id = $1`,
+        [id, content, now()],
+      );
+    },
+
+    /** Remembers which HackMD version the copy is based on. */
+    async setHackmdSeen(id: string, seenAt: string | null): Promise<void> {
+      await db.execute(`UPDATE lesson_items SET hackmd_seen_at = $2 WHERE id = $1`, [id, seenAt]);
+    },
+
+    /**
      * Puts the lesson's videos in the given order (all of its item ids). One statement, so the
      * order is never half-changed.
      */

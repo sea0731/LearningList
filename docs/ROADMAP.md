@@ -271,10 +271,10 @@ CI green → merge PR to `main` → tick the box here.
 - ✅ A wrong token shows an error; a right one shows your HackMD name
 
 ### [ ] Step 17 — Link notes
-- [ ] 🤖 In the note's menu: **Link HackMD note** (pick from your notes, with search) or **Create in
+- [x] 🤖 In the note's menu: **Link HackMD note** (pick from your notes, with search) or **Create in
   HackMD** (sends the current local note)
-- [ ] 🤖 **Unlink**: copies the HackMD text into the local note, then stops syncing
-- [ ] 🤖 **Open in HackMD** (opens the browser)
+- [x] 🤖 **Unlink**: copies the HackMD text into the local note, then stops syncing
+- [x] 🤖 **Open in HackMD** (opens the browser)
 - ✅ Create in HackMD → the note appears in your HackMD account
 
 ### [ ] Step 18 — Sync with HackMD

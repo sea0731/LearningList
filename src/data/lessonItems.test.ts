@@ -52,6 +52,28 @@ describe("lessonItemsRepo", () => {
     });
   });
 
+  it("links the note to HackMD and unlinks it again", async () => {
+    const item = await add("a");
+    await items.linkHackmd(item.id, { noteId: "n1", content: "# From HackMD", seenAt: "1700" });
+    expect(await items.get(item.id)).toMatchObject({
+      noteSource: "hackmd",
+      hackmdNoteId: "n1",
+      hackmdSeenAt: "1700",
+      noteMarkdown: "# From HackMD",
+    });
+
+    await items.setHackmdSeen(item.id, "1800");
+    expect((await items.get(item.id))?.hackmdSeenAt).toBe("1800");
+
+    await items.unlinkHackmd(item.id, "# Latest text");
+    expect(await items.get(item.id)).toMatchObject({
+      noteSource: "local",
+      hackmdNoteId: null,
+      hackmdSeenAt: null,
+      noteMarkdown: "# Latest text",
+    });
+  });
+
   it("saves the note", async () => {
     const item = await add("a");
     await items.updateNote(item.id, "## Summary\nGood video");
