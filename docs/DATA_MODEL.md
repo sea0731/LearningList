@@ -63,6 +63,13 @@ The note is a column of the video's row: **one video ↔ one note** by construct
 | `chat_messages.role` | `'user'` / `'assistant'` | |
 | `chat_messages.content` | TEXT | Markdown |
 
+### `search_index` — full-text search (FTS5, migration 0005)
+A copy of every video's `video_title` and `note_markdown`, keyed by `item_id`, kept up to date
+by triggers on `lesson_items` (insert, update of title/note, delete, also a lesson's cascade
+delete). The `trigram` tokenizer finds any part of a word of 3+ characters in any language;
+`src/data/search.ts` looks up shorter words with `LIKE`. Keyed by id, not rowid, because
+`VACUUM` (backups) may renumber rowids.
+
 ### `settings`
 Small values such as the backup folder. **Secrets never go here** (they're in Windows Credential
 Manager). Keys are listed in `SettingKey` in `src/data/settings.ts`.
