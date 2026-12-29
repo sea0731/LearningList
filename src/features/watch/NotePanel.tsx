@@ -1,12 +1,28 @@
-import type { LessonItem } from "@/data/lessonItems";
+import { lazy, Suspense } from "react";
+import { useData } from "@/app/DataProvider";
+import { useAsync } from "@/lib/useAsync";
+import { savesDone } from "./saveQueue";
 
-/** The video's note. (Read-only for now; the editor comes in Step 9.) */
-export function NotePanel({ item }: { item: LessonItem }) {
+// The editor is big (Markdown + code highlighting), so it's loaded when a video is first opened
+const NoteEditor = lazy(() => import("./NoteEditor").then((m) => ({ default: m.NoteEditor })));
+
+/** The video's note, read fresh from the database (after any save of it still running). */
+export function NotePanel({ itemId }: { itemId: string }) {
+  const { items } = useData();
+  const note = useAsync(async () => {
+    await savesDone(itemId);
+    return items.get(itemId);
+  }, [items, itemId]);
+
+  if (note.error) {
+    return (
+      <p className="text-destructive p-4 text-sm">Couldn't load the note: {String(note.error)}</p>
+    );
+  }
+  if (!note.data) return null;
   return (
-    <div className="p-4">
-      <pre className="font-sans text-sm whitespace-pre-wrap" data-testid="note-text">
-        {item.noteMarkdown}
-      </pre>
-    </div>
+    <Suspense fallback={<p className="text-muted-foreground p-4 text-sm">Loading the editor…</p>}>
+      <NoteEditor itemId={itemId} initial={note.data.noteMarkdown} />
+    </Suspense>
   );
 }

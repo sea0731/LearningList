@@ -156,8 +156,9 @@ function WatchLayout({
           </div>
         )}
 
-        <section aria-label="Note" className={cn("min-w-0 flex-1", wide && "overflow-auto")}>
-          <NotePanel key={item.id} item={item} />
+        {/* The editor scrolls by itself */}
+        <section aria-label="Note" className="min-w-0 flex-1">
+          <NotePanel key={item.id} itemId={item.id} />
         </section>
       </div>
     </div>

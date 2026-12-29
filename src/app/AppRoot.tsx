@@ -4,6 +4,7 @@ import type { Db } from "@/data/db";
 import { openTauriDb } from "@/data/tauriDb";
 import { DataProvider } from "@/app/DataProvider";
 import { router } from "@/app/router";
+import { installCloseGuard } from "@/lib/closeGuard";
 
 /** Opens the database, then shows the app. */
 export function AppRoot() {
@@ -14,6 +15,8 @@ export function AppRoot() {
     openTauriDb()
       .then(setDb)
       .catch((e: unknown) => setError(String(e)));
+    // Unsaved notes are saved before the window closes
+    installCloseGuard().catch((e: unknown) => console.error("close guard:", e));
   }, []);
 
   if (error) {

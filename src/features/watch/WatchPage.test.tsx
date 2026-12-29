@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { lessonsRepo } from "@/data/lessons";
 import { lessonItemsRepo } from "@/data/lessonItems";
 import { settingsRepo } from "@/data/settings";
@@ -57,6 +57,10 @@ function windowIs(size: "wide" | "narrow") {
 
 afterEach(() => vi.restoreAllMocks());
 
+// The page loads the editor lazily; load it once up front, so the first test doesn't have to wait
+// for it (slow on CI)
+beforeAll(() => import("./NoteEditor"), 30_000);
+
 describe("WatchPage", () => {
   it("opens from the lesson page with the note and the video", async () => {
     const user = userEvent.setup();
@@ -67,7 +71,9 @@ describe("WatchPage", () => {
 
     expect(router.state.location.pathname).toBe(watchPath(lesson.id, items[0].id));
     expect(await screen.findByRole("heading", { name: "Video aaaaaaaaaaa" })).toBeInTheDocument();
-    expect(screen.getByTestId("note-text")).toHaveTextContent("Note for aaaaaaaaaaa");
+    expect(await screen.findByRole("textbox", { name: "Note" })).toHaveValue(
+      "Note for aaaaaaaaaaa",
+    );
     expect(screen.getByText("1 / 2")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Previous/ })).toBeDisabled();
     await waitFor(() => expect(createPlayer).toHaveBeenCalledTimes(1));
@@ -84,7 +90,9 @@ describe("WatchPage", () => {
 
     await user.click(await screen.findByRole("button", { name: /Next/ }));
     expect(await screen.findByRole("heading", { name: "Video bbbbbbbbbbb" })).toBeInTheDocument();
-    expect(screen.getByTestId("note-text")).toHaveTextContent("Note for bbbbbbbbbbb");
+    expect(await screen.findByRole("textbox", { name: "Note" })).toHaveValue(
+      "Note for bbbbbbbbbbb",
+    );
     expect(router.state.location.pathname).toBe(watchPath(lesson.id, items[1].id));
     expect(screen.getByRole("button", { name: /Next/ })).toBeDisabled();
     await waitFor(() => expect(fakePlayer.cueVideoById).toHaveBeenCalledWith("bbbbbbbbbbb"));
