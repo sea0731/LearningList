@@ -98,6 +98,7 @@ fn ask_request() -> AskRequest {
         messages: vec![ChatMessage {
             role: gemini::Role::User,
             text: "Hi".into(),
+            ..Default::default()
         }],
     }
 }

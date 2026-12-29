@@ -1,10 +1,11 @@
-import { useCallback, useMemo, type ComponentProps } from "react";
+import { useCallback, useImperativeHandle, useMemo, type ComponentProps, type Ref } from "react";
 import MDEditor, { getCommands, getExtraCommands, type ICommand } from "@uiw/react-md-editor";
 import rehypeSanitize from "rehype-sanitize";
 import { CheckIcon, ClockIcon, LoaderIcon, TriangleAlertIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useData } from "@/app/DataProvider";
 import { cn } from "@/lib/utils";
+import { addToQuestions } from "./noteQuestions";
 import { PreviewLink } from "./PreviewLink";
 import { rehypeTimestamps } from "./rehypeTimestamps";
 import { queueSave } from "./saveQueue";
@@ -18,17 +19,30 @@ export interface NoteEditorProps {
   getTime: () => number;
   /** Jump the video to this time (a timestamp in the preview was clicked). */
   onSeek: (seconds: number) => void;
+  /** Lets the page add text to the note through the editor (so it's saved like typing). */
+  noteRef?: Ref<NoteHandle>;
+}
+
+export interface NoteHandle {
+  /** Adds a block under the note's `## Questions` heading. */
+  addQuestion: (block: string) => void;
 }
 
 /** Edits a video's note (Markdown, with preview) and saves it by itself. */
-export function NoteEditor({ itemId, initial, getTime, onSeek }: NoteEditorProps) {
+export function NoteEditor({ itemId, initial, getTime, onSeek, noteRef }: NoteEditorProps) {
   const { items } = useData();
   const save = useCallback(
     (text: string) => queueSave(itemId, () => items.updateNote(itemId, text)),
     [items, itemId],
   );
-  const { text, setText, status } = useAutosave(initial, save, (e) =>
+  const { text, setText, getText, status } = useAutosave(initial, save, (e) =>
     toast.error(`Couldn't save the note: ${String(e)}`),
+  );
+
+  useImperativeHandle(
+    noteRef,
+    () => ({ addQuestion: (block) => setText(addToQuestions(getText(), block)) }),
+    [setText, getText],
   );
 
   // `getTime` and `onSeek` are stable (useCallback in the watch page), so these are made once

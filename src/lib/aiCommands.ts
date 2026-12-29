@@ -27,6 +27,8 @@ export type AiError =
 export interface ChatMessage {
   role: "user" | "assistant";
   text: string;
+  /** A public YouTube video for Gemini to watch with this message (uses a lot of free quota) */
+  videoUrl?: string;
 }
 
 export interface AskRequest {

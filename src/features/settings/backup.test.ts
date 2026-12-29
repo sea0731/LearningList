@@ -4,9 +4,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Data } from "@/app/DataProvider";
-import { lessonsRepo } from "@/data/lessons";
-import { lessonItemsRepo } from "@/data/lessonItems";
-import { settingsRepo } from "@/data/settings";
+import { createData } from "@/data/data";
 import type { BackupCommands } from "@/lib/backup";
 import { createMemoryDb } from "@/test/memoryDb";
 import { autoBackupIfDue, backUpNow, backupFileName } from "./backup";
@@ -18,12 +16,7 @@ let commands: BackupCommands;
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "ll-backup-"));
   const db = createMemoryDb();
-  data = {
-    db,
-    lessons: lessonsRepo(db),
-    items: lessonItemsRepo(db),
-    settings: settingsRepo(db),
-  };
+  data = createData(db);
   // Fake Rust side: paths in the temp folder
   commands = {
     defaultFolder: vi.fn().mockResolvedValue(dir),

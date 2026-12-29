@@ -241,11 +241,11 @@ CI green → merge PR to `main` → tick the box here.
 - ✅ Ask "what is this video about?" → the answer streams in and uses your note
 
 ### [ ] Step 15 — Save chats & quick actions
-- [ ] 🤖 Chats saved per video; **New chat**; list of earlier chats
-- [ ] 🤖 Quick actions: **Explain this part** (uses the current time), **Quiz me**, **Summarize my
+- [x] 🤖 Chats saved per video; **New chat**; list of earlier chats
+- [x] 🤖 Quick actions: **Explain this part** (uses the current time), **Quiz me**, **Summarize my
   note**
-- [ ] 🤖 **Add to note** on an answer: appends it under `## Questions`
-- [ ] 🤖 Check whether Gemini can watch the YouTube video itself (it accepts public YouTube links
+- [x] 🤖 **Add to note** on an answer: appends it under `## Questions`
+- [x] 🤖 Check whether Gemini can watch the YouTube video itself (it accepts public YouTube links
   as input): if the free tier allows it, an **Ask about the video** action; long videos use a lot of
   the daily quota, so it's never the default
 - [ ] 👤 Release `v0.2.0`
