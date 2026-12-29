@@ -318,7 +318,7 @@ CI green → merge PR to `main` → tick the box here.
 ### [ ] Step 22 — Search notes
 - [x] 🤖 **Search** page: across all notes and video titles (SQLite FTS5)
 - [x] 🤖 Result → opens the video with its note; the found words are highlighted
-- [ ] 👤 Release `v0.4.0`
+- [x] 👤 Release `v0.4.0`
 - ✅ Search a word from a note → that video is found
 
 ## Minor features
