@@ -123,7 +123,9 @@ describe("Watch progress", () => {
     await waitFor(async () => expect((await items.get(added[0].id))?.done).toBe(true));
 
     await user.click(screen.getByRole("link", { name: "Rust" }));
-    expect(await screen.findByText("Done")).toBeInTheDocument();
+    expect(
+      await within(await screen.findByRole("list", { name: "Videos" })).findByText("Done"),
+    ).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Main" });
     await user.click(within(nav).getByRole("link", { name: /Lessons/ }));
     expect(await screen.findByText(/1 \/ 2 done/)).toBeInTheDocument();
@@ -136,12 +138,13 @@ describe("Watch progress", () => {
 
     await user.click(await screen.findByRole("button", { name: "Options for Video aaaaaaaaaaa" }));
     await user.click(await screen.findByRole("menuitem", { name: "Mark as done" }));
-    expect(await screen.findByText("Done")).toBeInTheDocument();
+    const videos = await screen.findByRole("list", { name: "Videos" });
+    expect(await within(videos).findByText("Done")).toBeInTheDocument();
     expect((await items.get(added[0].id))?.done).toBe(true);
 
     await user.click(screen.getByRole("button", { name: "Options for Video aaaaaaaaaaa" }));
     await user.click(await screen.findByRole("menuitem", { name: "Mark as not done" }));
-    await waitFor(() => expect(screen.queryByText("Done")).toBeNull());
+    await waitFor(() => expect(within(videos).queryByText("Done")).toBeNull());
     expect((await items.get(added[0].id))?.done).toBe(false);
   });
 });
