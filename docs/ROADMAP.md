@@ -36,9 +36,10 @@ CI green → merge PR to `main` → tick the box here.
   (already installed; Rust updated 1.70 → 1.101.0)
 - [x] 🤖 `rustc --version`, `cargo --version`, Tauri's prerequisites check (`tauri info`: all ✔)
 - [x] 🤖 `git init`, `.gitignore` (incl. `target/`, `.env*`, `*.db`), `.gitattributes` (LF)
-- [x] 👤/🤖 **Private** GitHub repo `sea0731/LearningList`, first push; roadmap moves to `docs/`
-- [x] 👤 ~~Protect `main`~~ — not available: a private repo needs GitHub Pro for branch protection.
-  Instead: merge a PR only when CI is green
+- [x] 👤/🤖 GitHub repo `sea0731/LearningList` (private at first, **public** since 2026-12-28 for free
+  Actions minutes), first push; roadmap moves to `docs/`
+- [x] 👤 Protect `main`: changes only through a PR, force pushes and deleting blocked, also for
+  admins (on since the repo is public)
 - ✅ `cargo --version` and `node -v` work; repo visible on GitHub
 
 ## Phase 1 — Project Skeleton
@@ -75,8 +76,7 @@ CI green → merge PR to `main` → tick the box here.
   installer not uploaded: the account's artifact storage quota is full)
 - [x] 🤖 Cache Rust builds (`Swatinem/rust-cache`) so CI stays under ~10 min (first run 17 min
   without cache)
-- [x] 👤 ~~Make CI a required status check on `main`~~ — not available (see Step 0); merge only
-  when both CI jobs are green
+- [x] 👤 Make CI a required status check on `main` (both jobs: Frontend, Rust + Windows installer)
 - ✅ Open a test PR → checks run and pass
 
 ## Phase 2 — Local data
@@ -182,9 +182,10 @@ CI green → merge PR to `main` → tick the box here.
 - ✅ Insert a time, click it later → the video jumps to that moment
 
 ### [ ] Step 11 — First release
-- [ ] 🤖 `.github/workflows/release.yml` (`tauri-action`): on tag `v*`, build the Windows
-  installer (NSIS `.exe`) and attach it to a GitHub Release
-- [ ] 🤖 `DEPLOY.md`: how to release, where the data and backups are
+- [x] 🤖 `.github/workflows/release.yml` (`tauri-action`): on tag `v*`, build the Windows
+  installer (NSIS `.exe`) and attach it to a GitHub Release (checks the tag matches the version;
+  `npm run version:set x.y.z` sets it in all five files)
+- [x] 🤖 [DEPLOY.md](DEPLOY.md): how to release, where the data and backups are
 - [ ] 👤 Release `v0.1.0`, install it, pin it to the taskbar
 - ✅ Installed app starts from the Start menu and keeps its data after reinstalling
 
