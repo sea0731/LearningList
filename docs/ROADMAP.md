@@ -366,7 +366,7 @@ dates; for notes only the last change is known).
   → spreads the videos that aren't done over the days; preview before saving
 - [x] 🤖 Behind schedule → **Re-plan** moves what's left from the next study day on
 - [x] 🤖 Lesson cards show the planned finish date and "on track" / "2 days behind"
-- [ ] 👤 Release `v0.6.0`
+- [x] 👤 Release `v0.6.0`
 - ✅ Plan a 10-video lesson, 2 per day on weekdays → it ends 5 study days later; skip a day →
   "1 day behind", Re-plan → the end moves
 
