@@ -18,6 +18,7 @@ pub fn run() {
         )
         .manage(commands::selftest::SelfTest::from_env())
         .manage(secrets::Secrets::credential_manager())
+        .manage(ai::Answers::default())
         .setup(|app| {
             // Before the UI opens the database: swap in a backup chosen with Restore
             match backup::apply_pending_restore(app.handle()) {
@@ -43,6 +44,8 @@ pub fn run() {
             ai::ai_key_save,
             ai::ai_key_remove,
             ai::ai_models,
+            ai::ai_ask,
+            ai::ai_cancel,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

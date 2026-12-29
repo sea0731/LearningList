@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { toast } from "sonner";
 import { useData } from "@/app/DataProvider";
@@ -11,6 +11,14 @@ import { aiCommands, type KeyStatus, type ModelInfo } from "@/lib/aiCommands";
 import { describeAiError, sortModels } from "@/lib/aiErrors";
 
 const AI_STUDIO_URL = "https://aistudio.google.com/apikey";
+const TEST_QUESTION = "Say hello and name the model you are, in one short sentence.";
+
+interface TestState {
+  running: boolean;
+  text: string;
+  note: string | null;
+  error: string | null;
+}
 
 /** Settings → AI assistant: the Gemini key (kept in Credential Manager) and the model. */
 export function AiSection() {
@@ -23,6 +31,16 @@ export function AiSection() {
   const [models, setModels] = useState<ModelInfo[] | null>(null);
   const [modelsError, setModelsError] = useState<string | null>(null);
   const [model, setModel] = useState<string | null>(null);
+  const [test, setTest] = useState<TestState | null>(null);
+  const testId = useRef<string | null>(null);
+
+  // Stop a test answer when Settings closes
+  useEffect(
+    () => () => {
+      if (testId.current) void aiCommands.cancel(testId.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     aiCommands
@@ -80,6 +98,47 @@ export function AiSection() {
   function onPickModel(id: string) {
     setModel(id);
     settings.set("aiModel", id).catch((e: unknown) => toast.error(String(e)));
+  }
+
+  async function onTest(modelId: string) {
+    const requestId = crypto.randomUUID();
+    testId.current = requestId;
+    setTest({ running: true, text: "", note: null, error: null });
+    try {
+      const done = await aiCommands.ask(
+        { requestId, model: modelId, messages: [{ role: "user", text: TEST_QUESTION }] },
+        (event) =>
+          setTest((t) =>
+            t === null
+              ? t
+              : event.kind === "text"
+                ? { ...t, text: t.text + event.text, note: null }
+                : { ...t, note: `Gemini is busy, trying again in ${event.afterSecs} s…` },
+          ),
+      );
+      setTest((t) =>
+        t === null
+          ? t
+          : {
+              ...t,
+              running: false,
+              note: done.cancelled
+                ? "Stopped."
+                : done.outputTokens !== null
+                  ? `Done (${done.inputTokens ?? "?"} tokens in, ${done.outputTokens} out).`
+                  : "Done.",
+            },
+      );
+    } catch (err) {
+      setTest((t) => ({
+        text: t?.text ?? "",
+        running: false,
+        note: null,
+        error: describeAiError(err),
+      }));
+    } finally {
+      testId.current = null;
+    }
   }
 
   const chosen = models?.some((m) => m.id === model) ? model : (models?.[0]?.id ?? null);
@@ -163,6 +222,43 @@ export function AiSection() {
                   </option>
                 ))}
               </select>
+            )}
+            {chosen && (
+              <div className="flex flex-col gap-2">
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={test?.running}
+                    onClick={() => void onTest(chosen)}
+                  >
+                    Test the model
+                  </Button>
+                  {test?.running && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => testId.current && void aiCommands.cancel(testId.current)}
+                    >
+                      Stop
+                    </Button>
+                  )}
+                </div>
+                {test && (
+                  <div aria-live="polite" data-testid="ai-test" className="flex flex-col gap-1">
+                    {test.text && <p className="bg-muted rounded-md p-2">{test.text}</p>}
+                    {test.running && !test.text && !test.note && (
+                      <p className="text-muted-foreground">Asking…</p>
+                    )}
+                    {test.note && <p className="text-muted-foreground">{test.note}</p>}
+                    {test.error && (
+                      <p role="alert" className="text-destructive">
+                        {test.error}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
             <p className="text-muted-foreground">
               Flash models are fast and have the most free requests per day. Pro models usually

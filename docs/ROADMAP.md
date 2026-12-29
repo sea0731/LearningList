@@ -223,12 +223,12 @@ CI green → merge PR to `main` → tick the box here.
   not in the database
 
 ### [ ] Step 13 — Gemini client in Rust
-- [ ] 🤖 `ai_ask` command: streaming request, sends text pieces through a `Channel`
-- [ ] 🤖 Clear errors: wrong or revoked key, **per-minute limit** (wait and retry once),
+- [x] 🤖 `ai_ask` command: streaming request, sends text pieces through a `Channel`
+- [x] 🤖 Clear errors: wrong or revoked key, **per-minute limit** (wait and retry once),
   **daily limit used up** (no retry; says when it resets), overloaded (503, one retry), answer
   blocked by Gemini's safety filter, no internet
-- [ ] 🤖 **Stop**: cancels the running request
-- [ ] 🤖 Tests against a fake server (`wiremock`): streamed text, each error, cancel
+- [x] 🤖 **Stop**: cancels the running request
+- [x] 🤖 Tests against a fake server (`wiremock`): streamed text, each error, cancel
 - ✅ `cargo test` green; a debug button streams a short answer into the window
 
 ### [ ] Step 14 — Chat on the watch page
