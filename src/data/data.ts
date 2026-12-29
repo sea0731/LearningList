@@ -5,6 +5,7 @@ import { lessonItemsRepo } from "./lessonItems";
 import { searchRepo } from "./search";
 import { settingsRepo } from "./settings";
 import { studyLogRepo } from "./studyLog";
+import { studyPlansRepo } from "./studyPlans";
 
 /** Everything pages need to read and write data. */
 export interface Data {
@@ -15,6 +16,7 @@ export interface Data {
   search: ReturnType<typeof searchRepo>;
   chats: ReturnType<typeof chatsRepo>;
   studyLog: ReturnType<typeof studyLogRepo>;
+  plans: ReturnType<typeof studyPlansRepo>;
 }
 
 /** The repositories for `db` (the app's database, or a test one). */
@@ -27,5 +29,6 @@ export function createData(db: Db): Data {
     search: searchRepo(db),
     chats: chatsRepo(db),
     studyLog: studyLogRepo(db),
+    plans: studyPlansRepo(db),
   };
 }

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { ListVideoIcon, MoreVerticalIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { useData } from "@/app/DataProvider";
+import { TodayPlans } from "@/features/calendar/TodayPlans";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -53,6 +54,8 @@ export function LessonsPage() {
           </Button>
         </div>
       </div>
+
+      <TodayPlans />
 
       {error !== undefined && (
         <p className="text-destructive text-sm">Couldn't load the lessons: {String(error)}</p>
