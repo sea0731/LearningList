@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ExternalLinkIcon,
+  MessageSquareIcon,
+} from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { toast } from "sonner";
 import { useData } from "@/app/DataProvider";
@@ -11,6 +17,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { cn } from "@/lib/utils";
 import { youtubeWatchUrl } from "@/lib/youtube/videoId";
+import { ChatPanel } from "@/features/chat/ChatPanel";
 import { NotePanel } from "./NotePanel";
 import { watchPath } from "./paths";
 import { neighbours, parseSplit } from "./split";
@@ -19,6 +26,8 @@ import { YouTubePlayer } from "./YouTubePlayer";
 
 /** Wide enough for video and note side by side; narrower: video on top, note below. */
 const WIDE_QUERY = "(min-width: 900px)";
+/** Wide enough for the chat next to the note; narrower: the chat takes the note's place. */
+const CHAT_BESIDE_QUERY = "(min-width: 1300px)";
 
 /** The main screen: the video on the left, its note on the right. */
 export function WatchPage() {
@@ -69,6 +78,10 @@ function WatchLayout({
   const navigate = useNavigate();
   const { settings } = useData();
   const wide = useMediaQuery(WIDE_QUERY);
+  const chatBeside = useMediaQuery(CHAT_BESIDE_QUERY) && wide;
+  const [chatOpen, setChatOpen] = useState(false);
+  // Once opened, the chat stays mounted (hidden when closed), so it keeps its answers
+  const [chatUsed, setChatUsed] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const [split, setSplit] = useState(initialSplit);
   const [dragging, setDragging] = useState(false);
@@ -116,6 +129,17 @@ function WatchLayout({
         </Button>
         <Button variant="outline" size="sm" disabled={!next} onClick={() => next && go(next)}>
           Next <ChevronRightIcon />
+        </Button>
+        <Button
+          variant={chatOpen ? "default" : "outline"}
+          size="sm"
+          aria-pressed={chatOpen}
+          onClick={() => {
+            setChatUsed(true);
+            setChatOpen((open) => !open);
+          }}
+        >
+          <MessageSquareIcon /> Ask AI
         </Button>
       </header>
 
@@ -169,9 +193,32 @@ function WatchLayout({
         )}
 
         {/* The editor scrolls by itself */}
-        <section aria-label="Note" className="min-w-0 flex-1">
+        <section
+          aria-label="Note"
+          className={cn("min-w-0 flex-1", chatOpen && !chatBeside && "hidden")}
+        >
           <NotePanel key={item.id} itemId={item.id} getTime={getTime} onSeek={seek} />
         </section>
+
+        {chatUsed && (
+          <section
+            aria-label="Chat"
+            className={cn(
+              "min-w-0",
+              chatBeside ? "w-96 shrink-0 border-l" : "flex-1",
+              !chatOpen && "hidden",
+            )}
+          >
+            <ChatPanel
+              key={item.id}
+              lesson={lesson}
+              item={item}
+              getTime={getTime}
+              onSeek={seek}
+              onClose={() => setChatOpen(false)}
+            />
+          </section>
+        )}
       </div>
     </div>
   );

@@ -1,12 +1,12 @@
-import { useCallback, useMemo, type ComponentProps, type MouseEvent } from "react";
+import { useCallback, useMemo, type ComponentProps } from "react";
 import MDEditor, { getCommands, getExtraCommands, type ICommand } from "@uiw/react-md-editor";
 import rehypeSanitize from "rehype-sanitize";
 import { CheckIcon, ClockIcon, LoaderIcon, TriangleAlertIcon } from "lucide-react";
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { toast } from "sonner";
 import { useData } from "@/app/DataProvider";
 import { cn } from "@/lib/utils";
-import { rehypeTimestamps, TIMESTAMP_HREF_PREFIX } from "./rehypeTimestamps";
+import { PreviewLink } from "./PreviewLink";
+import { rehypeTimestamps } from "./rehypeTimestamps";
 import { queueSave } from "./saveQueue";
 import { timestampText } from "./timestamps";
 import { useAutosave, type SaveStatus } from "./useAutosave";
@@ -85,41 +85,6 @@ function insertTimeCommand(getTime: () => number): ICommand {
       api.replaceSelection(`${timestampText(getTime())} `);
     },
   };
-}
-
-/**
- * Links in the preview. A timestamp jumps the video; a web link opens in the browser (it would
- * otherwise replace the app in its window); `#…` links stay in the page.
- */
-function PreviewLink({
-  href = "",
-  children,
-  onSeek,
-  node,
-  ...rest
-}: ComponentProps<"a"> & { node?: unknown; onSeek: (seconds: number) => void }) {
-  function onClick(e: MouseEvent<HTMLAnchorElement>) {
-    if (href.startsWith(TIMESTAMP_HREF_PREFIX)) {
-      e.preventDefault();
-      onSeek(Number(href.slice(TIMESTAMP_HREF_PREFIX.length)));
-    } else if (/^(https?:|mailto:)/i.test(href)) {
-      e.preventDefault();
-      void openUrl(href);
-    } else if (!href.startsWith("#")) {
-      e.preventDefault();
-    }
-  }
-  const isTime = href.startsWith(TIMESTAMP_HREF_PREFIX);
-  return (
-    <a
-      {...rest}
-      href={href}
-      onClick={onClick}
-      title={isTime ? "Jump the video to this time" : rest.title}
-    >
-      {children}
-    </a>
-  );
 }
 
 function SaveStatusLabel({ status }: { status: SaveStatus }) {

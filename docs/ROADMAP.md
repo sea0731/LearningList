@@ -232,11 +232,11 @@ CI green → merge PR to `main` → tick the box here.
 - ✅ `cargo test` green; a debug button streams a short answer into the window
 
 ### [ ] Step 14 — Chat on the watch page
-- [ ] 🤖 Chat panel that opens over the note (or next to it in a wide window)
-- [ ] 🤖 Switch **This video / Whole lesson**; system prompt built in TypeScript, tested
-- [ ] 🤖 Answers shown as Markdown (sanitized, like the note); timestamps in answers can be
+- [x] 🤖 Chat panel that opens over the note (or next to it in a wide window)
+- [x] 🤖 Switch **This video / Whole lesson**; system prompt built in TypeScript, tested
+- [x] 🤖 Answers shown as Markdown (sanitized, like the note); timestamps in answers can be
   clicked, as in the note
-- [ ] 🤖 No key yet → the panel links to Settings; daily limit used up → says so, chat stays
+- [x] 🤖 No key yet → the panel links to Settings; daily limit used up → says so, chat stays
   readable
 - ✅ Ask "what is this video about?" → the answer streams in and uses your note
 
