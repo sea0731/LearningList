@@ -295,14 +295,14 @@ CI green → merge PR to `main` → tick the box here.
   verify the app. Note: in Testing, refresh tokens expire after 7 days, so you reconnect then.
 - The refresh token is stored in Credential Manager.
 
-### [ ] Step 19 — Connect YouTube
-- [ ] 👤 Create a Google Cloud project, enable **YouTube Data API v3**, consent screen (External,
+### [x] Step 19 — Connect YouTube
+- [x] 👤 Create a Google Cloud project, enable **YouTube Data API v3**, consent screen (External,
   Testing, yourself as test user), **Desktop** OAuth client
 - [x] 🤖 **Settings → YouTube → Connect**: browser sign-in, loopback redirect, token refresh in
   Rust, retry once on 401
 - ✅ Connect → Settings shows your channel name; still works an hour later
 
-### [ ] Step 20 — Import a playlist as a lesson
+### [x] Step 20 — Import a playlist as a lesson
 - [x] 🤖 **Import playlist**: your playlists, or paste a playlist link
 - [x] 🤖 Creates a lesson with all videos in order, each with a new note
 - [x] 🤖 Importing the same playlist again only adds videos that are new
