@@ -13,7 +13,7 @@ A Tauri app is **two programs in one window**:
 | **The bridge between them** | `invoke("command")` | | Platform channels / `MethodChannel` |
 
 The UI runs inside Windows' built-in browser engine (WebView2), so it is basically a web page.
-Anything a web page isn't allowed to do, like reading Credential Manager or calling Claude with a
+Anything a web page isn't allowed to do, like reading Credential Manager or calling Gemini with a
 secret key, it asks Rust to do.
 
 ## 2. How the app starts, file by file
@@ -90,7 +90,7 @@ There are no CSS files per component. Styling goes straight into `className`:
 **2. Tauri**
 - [What is Tauri](https://tauri.app/start/) → [Project structure](https://tauri.app/start/project-structure/)
 - [Calling Rust from the frontend](https://tauri.app/develop/calling-rust/): commands, arguments,
-  errors and **Channels** (used later to stream Claude's answers)
+  errors and **Channels** (used later to stream the AI's answers)
 - [Capabilities / Permissions](https://tauri.app/security/capabilities/): why the UI can only do
   what's whitelisted
 - [Process model](https://tauri.app/concept/process-model/): the "two programs" idea in depth
@@ -99,7 +99,7 @@ There are no CSS files per component. Styling goes straight into `className`:
 - [The Rust Book](https://doc.rust-lang.org/book/), chapters 1–6, 8 and 9: ownership, structs,
   enums, `Result`
 - [Rustlings](https://github.com/rust-lang/rustlings): small exercises; do them alongside the book
-- Chapter 16 (concurrency) and `async` can wait until Step 13 (the Claude client)
+- Chapter 16 (concurrency) and `async` can wait until Step 13 (the Gemini client)
 
 **4. Tools (look things up when needed)**
 - [Tailwind docs](https://tailwindcss.com/docs): search a CSS property, get the class name

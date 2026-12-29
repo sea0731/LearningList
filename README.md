@@ -1,7 +1,7 @@
 # LearningList
 
 Windows desktop app for learning from YouTube: lessons made of videos, one note per video
-(local or synced with HackMD), and Claude as a study assistant.
+(local or synced with HackMD), and an AI study assistant (Gemini).
 
 Built with Tauri 2 (Rust) + React + TypeScript.
 
