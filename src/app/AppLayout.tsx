@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { NavLink, Outlet, useMatches, useNavigate } from "react-router";
-import { BookOpenIcon, BugIcon, SearchIcon, SettingsIcon } from "lucide-react";
+import { BookOpenIcon, BugIcon, CalendarDaysIcon, SearchIcon, SettingsIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { useData } from "@/app/DataProvider";
@@ -54,6 +54,9 @@ export function AppLayout() {
             <div className="px-3 pt-1 pb-4 text-lg font-semibold">LearningList</div>
             <NavLink to="/lessons" className={navItem}>
               <BookOpenIcon className="size-4" /> Lessons
+            </NavLink>
+            <NavLink to="/calendar" className={navItem}>
+              <CalendarDaysIcon className="size-4" /> Calendar
             </NavLink>
             <NavLink to="/search" className={navItem}>
               <SearchIcon className="size-4" /> Search

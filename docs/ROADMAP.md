@@ -342,11 +342,11 @@ dates; for notes only the last change is known).
   edited; restart the app → still there
 
 ### [ ] Step 24 — Calendar: what I learned
-- [ ] 🤖 **Calendar** in the side bar: a month view; each day colored by study time (none,
+- [x] 🤖 **Calendar** in the side bar: a month view; each day colored by study time (none,
   a little, more, a lot), today marked; ← → for other months, **Today** to come back
-- [ ] 🤖 Click a day → what you did: videos watched (time) and finished, notes changed, questions
+- [x] 🤖 Click a day → what you did: videos watched (time) and finished, notes changed, questions
   asked, grouped by lesson; each opens the video with its note
-- [ ] 🤖 Totals for the week and the month (time, videos finished) and the **streak** (days in a
+- [x] 🤖 Totals for the week and the month (time, videos finished) and the **streak** (days in a
   row with study)
 - ✅ The days you studied this week are colored; clicking today lists the videos you watched
 

@@ -32,6 +32,9 @@ export interface DayTotal {
 
 type Counter = "watched_seconds" | "note_edits" | "questions";
 
+/** A row where something was done (marking a video not done can leave a row of zeros). */
+const DID_SOMETHING = "(watched_seconds > 0 OR note_edits > 0 OR questions > 0 OR finished = 1)";
+
 export function studyLogRepo(db: Db) {
   /** Adds `amount` to a counter of the video's row for the day (made when missing). */
   async function bump(counter: Counter, itemId: string, amount: number, day: string) {
@@ -70,7 +73,7 @@ export function studyLogRepo(db: Db) {
          FROM study_log s
          JOIN lesson_items i ON i.id = s.lesson_item_id
          JOIN lessons l ON l.id = i.lesson_id
-         WHERE s.day = $1
+         WHERE s.day = $1 AND ${DID_SOMETHING}
          ORDER BY l.title, i.position`,
         [day],
       );
@@ -99,7 +102,7 @@ export function studyLogRepo(db: Db) {
       }>(
         `SELECT day, SUM(watched_seconds) AS watched, SUM(note_edits) AS edits,
                 SUM(questions) AS questions, SUM(finished) AS finished, COUNT(*) AS videos
-         FROM study_log WHERE day BETWEEN $1 AND $2
+         FROM study_log WHERE day BETWEEN $1 AND $2 AND ${DID_SOMETHING}
          GROUP BY day ORDER BY day`,
         [from, to],
       );
@@ -111,6 +114,16 @@ export function studyLogRepo(db: Db) {
         videosFinished: Number(r.finished),
         videos: Number(r.videos),
       }));
+    },
+
+    /** Days with any study up to `to`, newest first (at most `limit`): for the streak. */
+    async studyDays(to: string, limit = 400): Promise<string[]> {
+      const rows = await db.select<{ day: string }>(
+        `SELECT DISTINCT day FROM study_log WHERE day <= $1 AND ${DID_SOMETHING}
+         ORDER BY day DESC LIMIT $2`,
+        [to, limit],
+      );
+      return rows.map((r) => r.day);
     },
   };
 }
