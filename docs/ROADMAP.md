@@ -321,6 +321,55 @@ CI green → merge PR to `main` → tick the box here.
 - [x] 👤 Release `v0.4.0`
 - ✅ Search a word from a note → that video is found
 
+## Phase 9 — Study calendar
+
+A **Calendar** page: looking back, what you learned each day; looking ahead, what you plan to
+study and whether you're on track. Days are local days (Windows time zone); weeks start on
+Monday.
+
+The app doesn't keep a history yet (it knows *that* a video is done, not *when*). So Step 23
+starts a study log; what happened before it can only be partly filled in (chat questions have
+dates; for notes only the last change is known).
+
+### [ ] Step 23 — Study log
+- [ ] 🤖 Migration: `study_log` — one row per day and video: seconds watched, note edits,
+  AI questions, finished that day; `lesson_items.done_at`
+- [ ] 🤖 Recorded on the way: watch time from the progress check (only while playing), a note
+  save counts as an edit, an AI question, a video marked done (and un-done)
+- [ ] 🤖 Filled in once from what exists: chat questions by their date, each note's last change,
+  done videos without a date are left out (shown as "done earlier")
+- ✅ Watch 10 minutes and write in the note → today's log shows about 10 minutes, 1 note
+  edited; restart the app → still there
+
+### [ ] Step 24 — Calendar: what I learned
+- [ ] 🤖 **Calendar** in the side bar: a month view; each day colored by study time (none,
+  a little, more, a lot), today marked; ← → for other months, **Today** to come back
+- [ ] 🤖 Click a day → what you did: videos watched (time) and finished, notes changed, questions
+  asked, grouped by lesson; each opens the video with its note
+- [ ] 🤖 Totals for the week and the month (time, videos finished) and the **streak** (days in a
+  row with study)
+- ✅ The days you studied this week are colored; clicking today lists the videos you watched
+
+### [ ] Step 25 — Plan study days
+- [ ] 🤖 Migration: `study_plans` — a day, a lesson, the videos planned (or "the next N videos"),
+  an optional note, an optional time goal in minutes
+- [ ] 🤖 Click a future day (or today) → **Plan**: pick a lesson and its videos; plans show on
+  the calendar in the lesson's color
+- [ ] 🤖 A plan counts as done when its videos are done (any day up to then); past plans not done
+  are shown as missed, with **Move to today**
+- [ ] 🤖 **Today** at the top of the Lessons page: today's planned videos with progress; click to
+  continue
+- ✅ Plan two videos for tomorrow → they show on the calendar; finish them → the plan is done
+
+### [ ] Step 26 — Schedule a whole lesson
+- [ ] 🤖 **Plan this lesson** (lesson page): start date, study days of the week, videos per day
+  → spreads the videos that aren't done over the days; preview before saving
+- [ ] 🤖 Behind schedule → **Re-plan** moves what's left from the next study day on
+- [ ] 🤖 Lesson cards show the planned finish date and "on track" / "2 days behind"
+- [ ] 👤 Release `v0.6.0`
+- ✅ Plan a 10-video lesson, 2 per day on weekdays → it ends 5 study days later; skip a day →
+  "1 day behind", Re-plan → the end moves
+
 ## Minor features
 
 - [x] Dark / light / system theme
@@ -334,3 +383,4 @@ CI green → merge PR to `main` → tick the box here.
 - [ ] Claude as a second, paid AI provider (Anthropic API key; better answers, about $1–2 per 100
   questions) if Gemini's free tier isn't enough
 - [ ] Export as PDF
+- [ ] Study reminders: a Windows notification at a chosen time when today has a plan (Phase 9)
