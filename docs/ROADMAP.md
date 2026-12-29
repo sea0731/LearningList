@@ -248,7 +248,7 @@ CI green → merge PR to `main` → tick the box here.
 - [x] 🤖 Check whether Gemini can watch the YouTube video itself (it accepts public YouTube links
   as input): if the free tier allows it, an **Ask about the video** action; long videos use a lot of
   the daily quota, so it's never the default
-- [ ] 👤 Release `v0.2.0`
+- [x] 👤 Release `v0.2.0`
 - ✅ Close and reopen the video → the chat is still there; **Add to note** puts the answer in the note
 
 ## Phase 6 — HackMD
