@@ -303,9 +303,9 @@ CI green → merge PR to `main` → tick the box here.
 - ✅ Connect → Settings shows your channel name; still works an hour later
 
 ### [ ] Step 20 — Import a playlist as a lesson
-- [ ] 🤖 **Import playlist**: your playlists, or paste a playlist link
-- [ ] 🤖 Creates a lesson with all videos in order, each with a new note
-- [ ] 🤖 Importing the same playlist again only adds videos that are new
+- [x] 🤖 **Import playlist**: your playlists, or paste a playlist link
+- [x] 🤖 Creates a lesson with all videos in order, each with a new note
+- [x] 🤖 Importing the same playlist again only adds videos that are new
 - ✅ Import a playlist of 10 videos → a lesson with 10 videos in the same order
 
 ## Phase 8 — Progress & search

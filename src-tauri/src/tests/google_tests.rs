@@ -242,6 +242,137 @@ async fn disconnect_revokes_and_forgets() {
     assert_eq!(session.get(), None);
 }
 
+fn connected() -> (Secrets, GoogleSession) {
+    let secrets = secrets_with_client();
+    let session = GoogleSession::default();
+    session.set("ok".into(), Some(3600));
+    (secrets, session)
+}
+
+fn item(video_id: &str, title: &str, owner: Option<&str>, privacy: &str) -> serde_json::Value {
+    let mut snippet = serde_json::json!({"title": title, "resourceId": {"videoId": video_id}});
+    if let Some(o) = owner {
+        snippet["videoOwnerChannelTitle"] = o.into();
+    }
+    serde_json::json!({"snippet": snippet, "status": {"privacyStatus": privacy}})
+}
+
+#[tokio::test]
+async fn lists_my_playlists_across_pages() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/youtube/v3/playlists"))
+        .and(query_param("mine", "true"))
+        .and(query_param("pageToken", "p2"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+            "items": [{"id": "PLb", "snippet": {"title": "Second"}, "contentDetails": {"itemCount": 3}}]
+        })))
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/youtube/v3/playlists"))
+        .and(query_param("mine", "true"))
+        .and(query_param("maxResults", "50"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+            "nextPageToken": "p2",
+            "items": [{"id": "PLa", "snippet": {"title": " First "}, "contentDetails": {"itemCount": 10}}]
+        })))
+        .mount(&server)
+        .await;
+    let (secrets, session) = connected();
+
+    let lists = google(&server, &secrets, &session)
+        .my_playlists()
+        .await
+        .unwrap();
+    assert_eq!(
+        lists,
+        vec![
+            PlaylistSummary {
+                id: "PLa".into(),
+                title: "First".into(),
+                video_count: 10
+            },
+            PlaylistSummary {
+                id: "PLb".into(),
+                title: "Second".into(),
+                video_count: 3
+            },
+        ]
+    );
+}
+
+#[tokio::test]
+async fn reads_a_playlist_in_order_without_deleted_or_private_videos() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/youtube/v3/playlists"))
+        .and(query_param("id", "PLx"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+            "items": [{"id": "PLx", "snippet": {"title": "Rust course", "channelTitle": "Teacher"}}]
+        })))
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/youtube/v3/playlistItems"))
+        .and(query_param("playlistId", "PLx"))
+        .and(query_param("pageToken", "next"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+            "items": [item("ccccccccccc", "Three", Some("Teacher"), "public")]
+        })))
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/youtube/v3/playlistItems"))
+        .and(query_param("playlistId", "PLx"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+            "nextPageToken": "next",
+            "items": [
+                item("aaaaaaaaaaa", "One", Some("Teacher"), "public"),
+                item("ddddddddddd", "Deleted video", None, "privacyStatusUnspecified"),
+                item("eeeeeeeeeee", "Private video", None, "private"),
+                item("bbbbbbbbbbb", "Two", Some("Guest"), "unlisted"),
+            ]
+        })))
+        .mount(&server)
+        .await;
+    let (secrets, session) = connected();
+
+    let list = google(&server, &secrets, &session)
+        .playlist("PLx")
+        .await
+        .unwrap();
+    assert_eq!(list.title, "Rust course");
+    assert_eq!(list.channel, "Teacher");
+    assert_eq!(list.skipped, 2);
+    let ids: Vec<_> = list.videos.iter().map(|v| v.video_id.as_str()).collect();
+    assert_eq!(ids, ["aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc"]);
+    assert_eq!(list.videos[1].channel, "Guest");
+}
+
+#[tokio::test]
+async fn an_unknown_or_malformed_playlist_is_not_found() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/youtube/v3/playlists"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({"items": []})))
+        .mount(&server)
+        .await;
+    let (secrets, session) = connected();
+    let g = google(&server, &secrets, &session);
+
+    assert!(matches!(
+        g.playlist("PLgone").await,
+        Err(YoutubeError::NotFound { .. })
+    ));
+    assert!(matches!(
+        g.playlist("bad id&x=1").await,
+        Err(YoutubeError::NotFound { .. })
+    ));
+    assert!(is_playlist_id("PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf"));
+    assert!(!is_playlist_id("a"));
+}
+
 #[test]
 fn pkce_challenge_matches_the_rfc_example() {
     // RFC 7636, appendix B

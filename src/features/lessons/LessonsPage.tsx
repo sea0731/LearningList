@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { MoreVerticalIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { ListVideoIcon, MoreVerticalIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { useData } from "@/app/DataProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -14,6 +14,8 @@ import {
 import type { Lesson } from "@/data/lessons";
 import { timeAgo } from "@/lib/timeAgo";
 import { useAsync } from "@/lib/useAsync";
+import { ImportPlaylistDialog } from "./ImportPlaylistDialog";
+import type { ImportResult } from "./importPlaylist";
 import { LessonDialog } from "./LessonDialog";
 
 /** The lessons list: the app's start page. */
@@ -22,6 +24,7 @@ export function LessonsPage() {
   const navigate = useNavigate();
   const { data: list, reload, error } = useAsync(() => lessons.list(), [lessons]);
   const [creating, setCreating] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [editing, setEditing] = useState<Lesson | null>(null);
   const [deleting, setDeleting] = useState<Lesson | null>(null);
 
@@ -40,9 +43,14 @@ export function LessonsPage() {
     <div className="mx-auto flex max-w-5xl flex-col gap-6 p-6">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Lessons</h1>
-        <Button onClick={() => setCreating(true)}>
-          <PlusIcon /> New lesson
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setImporting(true)}>
+            <ListVideoIcon /> Import playlist
+          </Button>
+          <Button onClick={() => setCreating(true)}>
+            <PlusIcon /> New lesson
+          </Button>
+        </div>
       </div>
 
       {error !== undefined && (
@@ -53,11 +61,17 @@ export function LessonsPage() {
         <div className="text-muted-foreground flex flex-col items-center gap-3 rounded-lg border border-dashed p-12 text-center">
           <p className="text-foreground font-medium">No lessons yet</p>
           <p className="text-sm">
-            Create a lesson, then add YouTube videos to it. Every video gets its own note.
+            Create a lesson, then add YouTube videos to it. Every video gets its own note. Or import
+            a YouTube playlist as a lesson.
           </p>
-          <Button variant="outline" onClick={() => setCreating(true)}>
-            <PlusIcon /> Create your first lesson
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setCreating(true)}>
+              <PlusIcon /> Create your first lesson
+            </Button>
+            <Button variant="outline" onClick={() => setImporting(true)}>
+              <ListVideoIcon /> Import a playlist
+            </Button>
+          </div>
         </div>
       )}
 
@@ -120,6 +134,16 @@ export function LessonsPage() {
         }}
       />
 
+      <ImportPlaylistDialog
+        open={importing}
+        onOpenChange={setImporting}
+        onImported={(result) => {
+          setImporting(false);
+          toast.success(importMessage(result));
+          void navigate(`/lessons/${result.lesson.id}`);
+        }}
+      />
+
       <LessonDialog
         open={editing !== null}
         onOpenChange={(open) => !open && setEditing(null)}
@@ -144,4 +168,12 @@ export function LessonsPage() {
       </ConfirmDialog>
     </div>
   );
+}
+
+function importMessage({ lesson, created, added, skipped }: ImportResult): string {
+  const videos = (n: number) => `${n} ${n === 1 ? "video" : "videos"}`;
+  const left = skipped > 0 ? ` (${videos(skipped)} left out: deleted or private)` : "";
+  if (created) return `Imported “${lesson.title}” with ${videos(added)}${left}`;
+  if (added === 0) return `“${lesson.title}” is up to date: no new videos`;
+  return `Added ${videos(added)} to “${lesson.title}”${left}`;
 }

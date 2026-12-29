@@ -74,6 +74,8 @@ vi.mock(import("@/lib/youtubeAccount"), async (importOriginal) => ({
     saveClient: vi.fn().mockResolvedValue(undefined),
     connect: vi.fn().mockResolvedValue({ title: "Sea's channel" }),
     channel: vi.fn().mockResolvedValue({ title: "Sea's channel" }),
+    playlists: vi.fn().mockResolvedValue([]),
+    playlist: vi.fn().mockRejectedValue({ kind: "notFound", message: "no such playlist" }),
     disconnect: vi.fn().mockResolvedValue(undefined),
   },
 }));

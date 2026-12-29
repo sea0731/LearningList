@@ -61,6 +61,8 @@ pub fn run() {
             google::youtube_save_client,
             google::youtube_connect,
             google::youtube_channel,
+            google::youtube_playlists,
+            google::youtube_playlist,
             google::youtube_disconnect,
         ])
         .run(tauri::generate_context!())

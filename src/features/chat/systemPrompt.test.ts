@@ -8,6 +8,7 @@ const lesson: Lesson = {
   title: "Rust basics",
   description: "Ownership and borrowing",
   lastOpenedAt: null,
+  youtubePlaylistId: null,
   createdAt: "",
   updatedAt: "",
   videoCount: 3,
