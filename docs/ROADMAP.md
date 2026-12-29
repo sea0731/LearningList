@@ -315,7 +315,7 @@ CI green → merge PR to `main` → tick the box here.
 - [x] 🤖 Mark a video **Done** (also automatically near the end); lesson cards show "3 / 10 done"
 - ✅ Stop halfway, restart the app, reopen → continues at the same place
 
-### [ ] Step 22 — Search notes
+### [x] Step 22 — Search notes
 - [x] 🤖 **Search** page: across all notes and video titles (SQLite FTS5)
 - [x] 🤖 Result → opens the video with its note; the found words are highlighted
 - [x] 👤 Release `v0.4.0`
