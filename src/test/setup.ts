@@ -28,7 +28,12 @@ vi.mock("@/lib/dialogs", () => ({
   dialogs: {
     pickFolder: vi.fn().mockResolvedValue(null),
     pickBackupFile: vi.fn().mockResolvedValue(null),
+    saveMarkdown: vi.fn().mockResolvedValue(null),
   },
+}));
+
+vi.mock("@/lib/exportFile", () => ({
+  exportFile: { saveMarkdown: vi.fn().mockResolvedValue(undefined) },
 }));
 
 vi.mock("@/lib/youtube/meta", () => ({
