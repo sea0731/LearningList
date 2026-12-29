@@ -67,6 +67,17 @@ vi.mock("@/lib/hackmdCommands", () => ({
   },
 }));
 
+vi.mock(import("@/lib/youtubeAccount"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  youtubeAccount: {
+    status: vi.fn().mockResolvedValue({ clientSet: false, connected: false }),
+    saveClient: vi.fn().mockResolvedValue(undefined),
+    connect: vi.fn().mockResolvedValue({ title: "Sea's channel" }),
+    channel: vi.fn().mockResolvedValue({ title: "Sea's channel" }),
+    disconnect: vi.fn().mockResolvedValue(undefined),
+  },
+}));
+
 vi.mock("@tauri-apps/plugin-opener", () => ({
   openUrl: vi.fn().mockResolvedValue(undefined),
 }));

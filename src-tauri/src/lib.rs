@@ -2,6 +2,7 @@ mod ai;
 mod backup;
 mod commands;
 mod db;
+mod google;
 mod hackmd;
 mod secrets;
 mod youtube;
@@ -20,6 +21,7 @@ pub fn run() {
         .manage(commands::selftest::SelfTest::from_env())
         .manage(secrets::Secrets::credential_manager())
         .manage(ai::Answers::default())
+        .manage(google::GoogleSession::default())
         .setup(|app| {
             // Before the UI opens the database: swap in a backup chosen with Restore
             match backup::apply_pending_restore(app.handle()) {
@@ -55,6 +57,11 @@ pub fn run() {
             hackmd::hackmd_note,
             hackmd::hackmd_create,
             hackmd::hackmd_update,
+            google::youtube_status,
+            google::youtube_save_client,
+            google::youtube_connect,
+            google::youtube_channel,
+            google::youtube_disconnect,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
