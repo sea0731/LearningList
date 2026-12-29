@@ -6,9 +6,11 @@ import { nearTheEnd, positionToKeep, resumeAt } from "./progress";
 
 /** How often the position is saved while the video plays. */
 export const PROGRESS_EVERY_MS = 5000;
+/** Watch time is written to the study log in pieces of about this many seconds. */
+export const LOG_EVERY_SECONDS = 30;
 
 /**
- * Remembers where the video was left (every few seconds while it plays, and when the video is
+ * Counts the time the video plays in the study log, and remembers where the video was left (every few seconds while it plays, and when the video is
  * left), and calls `onFinished` once when it gets near the end. Returns `startAt`, the position
  * to start a video at: where it was left, also when it was left earlier in this visit.
  */
@@ -17,7 +19,7 @@ export function useWatchProgress(
   item: LessonItem,
   onFinished: (itemId: string) => void,
 ) {
-  const { items } = useData();
+  const { items, studyLog } = useData();
   /** Positions saved during this visit (the loaded items don't know them) */
   const positions = useRef(new Map<string, number>());
   const onFinishedRef = useRef(onFinished);
@@ -58,10 +60,23 @@ export function useWatchProgress(
       void items.savePosition(itemId, value).catch(() => {});
     }
 
+    /** Seconds played and not written to the study log yet */
+    let watched = 0;
+    function logWatched() {
+      if (watched <= 0) return;
+      void studyLog.addWatch(itemId, watched).catch(() => {});
+      watched = 0;
+    }
+
     function tick() {
       const now = read();
       if (!now || (now.state !== PlayerState.PLAYING && now.state !== PlayerState.ENDED)) return;
       played = true;
+      if (now.state === PlayerState.PLAYING) {
+        // It played (about) since the last check
+        watched += PROGRESS_EVERY_MS / 1000;
+        if (watched >= LOG_EVERY_SECONDS) logWatched();
+      }
       const time = now.state === PlayerState.ENDED ? now.duration : now.time;
       last = { time, duration: now.duration };
       if (!finished && (now.state === PlayerState.ENDED || nearTheEnd(time, now.duration))) {
@@ -81,8 +96,9 @@ export function useWatchProgress(
         last = { time: now.time, duration: now.duration };
       }
       if (played && last) keep(last.time, last.duration);
+      logWatched();
     };
-  }, [items, playerRef, itemId, initial]);
+  }, [items, studyLog, playerRef, itemId, initial]);
 
   return useCallback(
     (it: LessonItem) => resumeAt(positions.current.get(it.id) ?? it.lastPosition),

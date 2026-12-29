@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { useData } from "@/app/DataProvider";
 import type { RouteHandle } from "@/app/routes";
 import { ThemeProvider } from "@/app/theme";
+import { fillStudyLogFromNotes } from "@/features/calendar/fillStudyLog";
 import { autoBackupIfDue } from "@/features/settings/backup";
 import { isSelfTestMode } from "@/lib/selfTest";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,8 @@ export function AppLayout() {
 
   // Once a day, when the app starts
   useEffect(() => {
+    // Once: older notes into the study log (for the calendar)
+    fillStudyLogFromNotes(data).catch(() => {});
     autoBackupIfDue(data).catch((e: unknown) =>
       toast.error(`Automatic backup failed: ${String(e)}`),
     );

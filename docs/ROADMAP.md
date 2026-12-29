@@ -332,11 +332,11 @@ starts a study log; what happened before it can only be partly filled in (chat q
 dates; for notes only the last change is known).
 
 ### [ ] Step 23 — Study log
-- [ ] 🤖 Migration: `study_log` — one row per day and video: seconds watched, note edits,
+- [x] 🤖 Migration: `study_log` — one row per day and video: seconds watched, note edits,
   AI questions, finished that day; `lesson_items.done_at`
-- [ ] 🤖 Recorded on the way: watch time from the progress check (only while playing), a note
+- [x] 🤖 Recorded on the way: watch time from the progress check (only while playing), a note
   save counts as an edit, an AI question, a video marked done (and un-done)
-- [ ] 🤖 Filled in once from what exists: chat questions by their date, each note's last change,
+- [x] 🤖 Filled in once from what exists: chat questions by their date, each note's last change,
   done videos without a date are left out (shown as "done earlier")
 - ✅ Watch 10 minutes and write in the note → today's log shows about 10 minutes, 1 note
   edited; restart the app → still there

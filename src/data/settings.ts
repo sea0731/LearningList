@@ -7,7 +7,9 @@ export type SettingKey =
   /** Share of the watch page's width for the video, e.g. "0.5". */
   | "watchSplit"
   /** The Gemini model for the assistant, e.g. "gemini-2.5-flash". */
-  | "aiModel";
+  | "aiModel"
+  /** Set once older notes were added to the study log (Step 23). */
+  | "studyLogNotesFilled";
 
 export function settingsRepo(db: Db) {
   return {

@@ -31,6 +31,7 @@ const item = (id: string, title: string, note: string): LessonItem => ({
   hackmdDirty: false,
   lastPosition: 0,
   done: false,
+  doneAt: null,
   createdAt: "",
   updatedAt: "",
 });

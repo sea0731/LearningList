@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { lessonsRepo } from "@/data/lessons";
 import { lessonItemsRepo } from "@/data/lessonItems";
 import { settingsRepo } from "@/data/settings";
+import { localDay, studyLogRepo } from "@/data/studyLog";
 import { watchPath } from "@/features/watch/paths";
 import { aiCommands, type AskEvent } from "@/lib/aiCommands";
 import { createMemoryDb } from "@/test/memoryDb";
@@ -180,6 +181,10 @@ describe("Chat on the watch page", () => {
     await user.type(chat.getByRole("textbox", { name: "Question" }), "Remember me");
     await user.keyboard("{Enter}");
     await chat.findByText("Saved answer");
+    // Asking counts as a question in today's study log
+    await waitFor(async () =>
+      expect((await studyLogRepo(db).onDay(localDay()))[0]).toMatchObject({ questions: 1 }),
+    );
     view.unmount();
 
     // Same database, the video opened again
