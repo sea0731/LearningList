@@ -1,6 +1,6 @@
 [package]
 name = "learninglist"
-version = "0.1.0"
+version = "0.3.0"
 description = "Learn from YouTube with notes and an AI assistant"
 authors = ["sea0731"]
 edition = "2024"

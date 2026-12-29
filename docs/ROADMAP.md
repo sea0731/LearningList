@@ -248,7 +248,7 @@ CI green → merge PR to `main` → tick the box here.
 - [x] 🤖 Check whether Gemini can watch the YouTube video itself (it accepts public YouTube links
   as input): if the free tier allows it, an **Ask about the video** action; long videos use a lot of
   the daily quota, so it's never the default
-- [ ] 👤 Release `v0.2.0`
+- [x] 👤 Release `v0.2.0`
 - ✅ Close and reopen the video → the chat is still there; **Add to note** puts the answer in the note
 
 ## Phase 6 — HackMD
@@ -282,7 +282,7 @@ CI green → merge PR to `main` → tick the box here.
 - [x] 🤖 Changed on HackMD meanwhile → show both versions: **Keep mine / Take HackMD's**
 - [x] 🤖 Offline or token revoked → a clear message; the text is kept locally and sent later
 - [x] 🤖 Tests: normal save, conflict, offline, token revoked
-- [ ] 👤 Release `v0.3.0`
+- [x] 👤 Release `v0.3.0`
 - ✅ Edit in the app → shows on HackMD; edit on HackMD, reopen the video → the app shows it
 
 ## Phase 7 — YouTube account (optional)
