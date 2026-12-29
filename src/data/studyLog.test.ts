@@ -63,7 +63,19 @@ describe("study log", () => {
 
     await data.items.setDone(a.id, false);
     expect((await data.items.get(a.id))?.doneAt).toBeNull();
-    expect(await data.studyLog.onDay("2026-12-03")).toMatchObject([{ finished: false }]);
+    // Nothing else was done that day, so the day is empty again
+    expect(await data.studyLog.onDay("2026-12-03")).toEqual([]);
+    expect(await data.studyLog.totals("2026-12-01", "2026-12-31")).toEqual([]);
+    expect(await data.studyLog.studyDays("2026-12-31")).toEqual([]);
+  });
+
+  it("lists the days with study, newest first", async () => {
+    const a = await add("a");
+    await data.studyLog.addWatch(a.id, 60, "2026-12-01");
+    await data.studyLog.addNoteEdit(a.id, "2026-12-03");
+    await data.studyLog.addQuestion(a.id, "2026-12-03");
+    await data.studyLog.addWatch(a.id, 60, "2026-12-09");
+    expect(await data.studyLog.studyDays("2026-12-05")).toEqual(["2026-12-03", "2026-12-01"]);
   });
 
   it("sums days for the calendar", async () => {

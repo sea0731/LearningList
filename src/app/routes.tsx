@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from "react-router";
 import { AppLayout } from "@/app/AppLayout";
+import { CalendarPage } from "@/features/calendar/CalendarPage";
 import { YouTubeDebugPage } from "@/features/debug/YouTubeDebugPage";
 import { LessonPage } from "@/features/lessons/LessonPage";
 import { LessonsPage } from "@/features/lessons/LessonsPage";
@@ -26,6 +27,7 @@ export const routes: RouteObject[] = [
         element: <WatchPage />,
         handle: { fullWidth: true } satisfies RouteHandle,
       },
+      { path: "/calendar", element: <CalendarPage /> },
       { path: "/search", element: <SearchPage /> },
       { path: "/settings", element: <SettingsPage /> },
       { path: "/debug/youtube", element: <YouTubeDebugPage /> },
