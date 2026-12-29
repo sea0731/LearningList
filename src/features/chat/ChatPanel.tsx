@@ -49,7 +49,7 @@ interface Ask {
 
 /** Ask the AI about the open video (its note) or the whole lesson. Chats are saved per video. */
 export function ChatPanel({ lesson, item, getTime, onSeek, onClose, onAddToNote }: ChatPanelProps) {
-  const { items, settings, chats } = useData();
+  const { items, settings, chats, studyLog } = useData();
   const [keySet, setKeySet] = useState<boolean | null>(null);
   const [scope, setScope] = useState<ChatScope>("video");
   const [threads, setThreads] = useState<ChatThread[]>([]);
@@ -150,6 +150,7 @@ export function ChatPanel({ lesson, item, getTime, onSeek, onClose, onAddToNote 
       const time = getTime();
       savedIn = await thread(text);
       await chats.addMessage(savedIn, "user", text);
+      void studyLog.addQuestion(item.id).catch(() => {});
       // The notes as saved, including what was typed a moment ago
       await savesDone(item.id);
       const [model, list] = await Promise.all([chosenModel(), items.listByLesson(lesson.id)]);

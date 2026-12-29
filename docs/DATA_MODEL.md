@@ -9,11 +9,13 @@ lessons 1 ──< lesson_items 1 ──< chat_threads 1 ──< chat_messages
    │                                  ▲
    └──────────────< ──────────────────┘   (a thread without lesson_item_id = whole-lesson chat)
 
+lesson_items 1 ──< study_log (one row per video per day)
+
 settings (key → value)
 ```
 
 Deleting a lesson deletes its videos, their notes and all chats (`ON DELETE CASCADE`).
-Deleting a video deletes its note and its chats.
+Deleting a video deletes its note, its chats and its study log rows.
 
 ## Conventions
 
@@ -50,6 +52,7 @@ Deleting a video deletes its note and its chats.
 | `hackmd_dirty` | 0 / 1 | 1 = changes not sent to HackMD yet (migration 0002) |
 | `last_position` | REAL | seconds where the video was left; 0 after it was watched to the end (migration 0004) |
 | `done` | 0 / 1 | watched: marked by hand, or automatically at 95% (migration 0004) |
+| `done_at` | TEXT? | when it was marked done; NULL when not done (migration 0006) |
 | `created_at`, `updated_at` | TEXT | |
 
 The note is a column of the video's row: **one video ↔ one note** by construction.
@@ -70,6 +73,21 @@ delete). The `trigram` tokenizer finds any part of a word of 3+ characters in an
 `src/data/search.ts` looks up shorter words with `LIKE`. Keyed by id, not rowid, because
 `VACUUM` (backups) may renumber rowids.
 
+### `study_log` — what was studied each day (migration 0006)
+One row per local day (`day`, `YYYY-MM-DD`) and video (`lesson_item_id`, cascade). The calendar
+reads it.
+
+| Column | Type | Notes |
+|---|---|---|
+| `watched_seconds` | INTEGER | time the video was playing, written every 30 s and when leaving it |
+| `note_edits` | INTEGER | note saves |
+| `questions` | INTEGER | questions asked the AI about this video |
+| `finished` | 0 / 1 | the video was marked done that day (reset when it's marked not done) |
+
+Every counter is added with one `INSERT … ON CONFLICT DO UPDATE`. The migration fills
+`questions` from earlier chats; on first start the app also logs each filled-in note on the day
+it was last changed (setting `studyLogNotesFilled`, `src/features/calendar/fillStudyLog.ts`).
+
 ### `settings`
 Small values such as the backup folder. **Secrets never go here** (they're in Windows Credential
 Manager). Keys are listed in `SettingKey` in `src/data/settings.ts`.
@@ -80,7 +98,7 @@ Manager). Keys are listed in `SettingKey` in `src/data/settings.ts`.
 |---|---|
 | `src/data/db.ts` | `Db` interface (`execute`, `select`, `$1` parameters), `newId`, `now` |
 | `src/data/tauriDb.ts` | `Db` on top of `@tauri-apps/plugin-sql` |
-| `src/data/lessons.ts`, `lessonItems.ts`, `settings.ts` | Repositories, one per table |
+| `src/data/lessons.ts`, `lessonItems.ts`, `settings.ts`, `studyLog.ts`, … | Repositories, one per table |
 | `src/app/DataProvider.tsx` | Gives pages the repositories: `const { lessons } = useData()` |
 | `src/test/memoryDb.ts` | In-memory SQLite (Node's `node:sqlite`) with the real migrations, for tests |
 

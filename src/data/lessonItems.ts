@@ -1,4 +1,5 @@
 import { newId, now, type Db } from "./db";
+import { localDay } from "./studyLog";
 
 export type NoteSource = "local" | "hackmd";
 
@@ -24,6 +25,8 @@ export interface LessonItem {
   lastPosition: number;
   /** Watched (by hand, or automatically near the end). */
   done: boolean;
+  /** When it was marked done; null if not done, or done before the study log existed. */
+  doneAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -44,6 +47,7 @@ interface ItemRow {
   hackmd_dirty: number;
   last_position: number;
   done: number;
+  done_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -64,6 +68,7 @@ const toItem = (r: ItemRow): LessonItem => ({
   hackmdDirty: Number(r.hackmd_dirty) === 1,
   lastPosition: Number(r.last_position),
   done: Number(r.done) === 1,
+  doneAt: r.done_at,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -125,9 +130,25 @@ export function lessonItemsRepo(db: Db) {
       await db.execute(`UPDATE lesson_items SET last_position = $2 WHERE id = $1`, [id, value]);
     },
 
-    /** Marks the video watched, or not. */
-    async setDone(id: string, done: boolean): Promise<void> {
-      await db.execute(`UPDATE lesson_items SET done = $2 WHERE id = $1`, [id, done ? 1 : 0]);
+    /**
+     * Marks the video watched, or not. The study log notes it on `day` (today); un-done, the
+     * video no longer counts as finished on any day.
+     */
+    async setDone(id: string, done: boolean, day = localDay()): Promise<void> {
+      if (done) {
+        await db.execute(`UPDATE lesson_items SET done = 1, done_at = $2 WHERE id = $1`, [
+          id,
+          now(),
+        ]);
+        await db.execute(
+          `INSERT INTO study_log (day, lesson_item_id, finished) VALUES ($1, $2, 1)
+           ON CONFLICT (day, lesson_item_id) DO UPDATE SET finished = 1`,
+          [day, id],
+        );
+      } else {
+        await db.execute(`UPDATE lesson_items SET done = 0, done_at = NULL WHERE id = $1`, [id]);
+        await db.execute(`UPDATE study_log SET finished = 0 WHERE lesson_item_id = $1`, [id]);
+      }
     },
 
     /** Stores the title and channel fetched from YouTube. */

@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { lessonsRepo } from "@/data/lessons";
 import { lessonItemsRepo } from "@/data/lessonItems";
+import { settingsRepo } from "@/data/settings";
+import { localDay, studyLogRepo } from "@/data/studyLog";
 import { createPlayer, PlayerState } from "@/lib/youtube/iframeApi";
 import { createMemoryDb } from "@/test/memoryDb";
 import { renderApp } from "@/test/renderApp";
@@ -146,5 +148,39 @@ describe("Watch progress", () => {
     await user.click(await screen.findByRole("menuitem", { name: "Mark as not done" }));
     await waitFor(() => expect(within(videos).queryByText("Done")).toBeNull());
     expect((await items.get(added[0].id))?.done).toBe(false);
+  });
+});
+
+describe("Study log from the watch page", () => {
+  it("counts the time the video plays and the note saves for today", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    const user = userEvent.setup();
+    const { db, lesson, added } = await lessonWithVideos("aaaaaaaaaaa", "bbbbbbbbbbb");
+    // The one-time fill-in from older notes is done already
+    await settingsRepo(db).set("studyLogNotesFilled", "yes");
+    renderApp(watchPath(lesson.id, added[0].id), db);
+    await screen.findByRole("button", { name: "Mark done" });
+    const today = () => studyLogRepo(db).onDay(localDay());
+
+    // Paused: nothing counted
+    Object.assign(fakePlayer, { time: 10, state: PlayerState.PAUSED });
+    act(() => vi.advanceTimersByTime(PROGRESS_EVERY_MS * 3));
+    // Playing for 35 seconds: written once 30 s are together...
+    Object.assign(fakePlayer, { state: PlayerState.PLAYING });
+    for (let i = 0; i < 7; i++) {
+      fakePlayer.time += 5;
+      act(() => vi.advanceTimersByTime(PROGRESS_EVERY_MS));
+    }
+    await waitFor(async () => expect(await today()).toMatchObject([{ watchedSeconds: 30 }]));
+
+    // ...and the rest when the video is left
+    await user.type(await screen.findByRole("textbox", { name: "Note" }), " more");
+    await user.click(screen.getByRole("button", { name: /Next/ }));
+    await screen.findByRole("heading", { name: "Video bbbbbbbbbbb" });
+    await waitFor(async () =>
+      expect(await today()).toMatchObject([
+        { itemId: added[0].id, watchedSeconds: 35, noteEdits: 1 },
+      ]),
+    );
   });
 });

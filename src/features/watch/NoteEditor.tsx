@@ -65,13 +65,15 @@ export function NoteEditor({
 }: NoteEditorProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const colorMode = useColorMode();
-  const { items } = useData();
+  const { items, studyLog } = useData();
   const save = useCallback(
     async (text: string) => {
       await queueSave(itemId, () => items.updateNote(itemId, text));
+      // For the calendar; a failure here mustn't look like the note wasn't saved
+      void studyLog.addNoteEdit(itemId).catch(() => {});
       onSaved?.();
     },
-    [items, itemId, onSaved],
+    [items, studyLog, itemId, onSaved],
   );
   const { text, setText, getText, status, flush } = useAutosave(initial, save, (e) =>
     toast.error(`Couldn't save the note: ${String(e)}`),
