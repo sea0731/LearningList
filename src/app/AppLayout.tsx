@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { useData } from "@/app/DataProvider";
 import type { RouteHandle } from "@/app/routes";
+import { ThemeProvider } from "@/app/theme";
 import { autoBackupIfDue } from "@/features/settings/backup";
 import { isSelfTestMode } from "@/lib/selfTest";
 import { cn } from "@/lib/utils";
@@ -40,33 +41,35 @@ export function AppLayout() {
   }, [data]);
 
   return (
-    <div className="bg-background text-foreground flex h-screen">
-      {!fullWidth && (
-        <nav
-          aria-label="Main"
-          className="bg-sidebar border-sidebar-border flex w-52 shrink-0 flex-col gap-1 border-r p-3"
-        >
-          <div className="px-3 pt-1 pb-4 text-lg font-semibold">LearningList</div>
-          <NavLink to="/lessons" className={navItem}>
-            <BookOpenIcon className="size-4" /> Lessons
-          </NavLink>
-          <NavLink to="/search" className={navItem}>
-            <SearchIcon className="size-4" /> Search
-          </NavLink>
-          <NavLink to="/settings" className={navItem}>
-            <SettingsIcon className="size-4" /> Settings
-          </NavLink>
-          {import.meta.env.DEV && (
-            <NavLink to="/debug/youtube" className={cn(navItem({ isActive: false }), "mt-auto")}>
-              <BugIcon className="size-4" /> Player test
+    <ThemeProvider>
+      <div className="bg-background text-foreground flex h-screen">
+        {!fullWidth && (
+          <nav
+            aria-label="Main"
+            className="bg-sidebar border-sidebar-border flex w-52 shrink-0 flex-col gap-1 border-r p-3"
+          >
+            <div className="px-3 pt-1 pb-4 text-lg font-semibold">LearningList</div>
+            <NavLink to="/lessons" className={navItem}>
+              <BookOpenIcon className="size-4" /> Lessons
             </NavLink>
-          )}
-        </nav>
-      )}
-      <main className="min-w-0 flex-1 overflow-auto">
-        <Outlet />
-      </main>
-      <Toaster richColors position="bottom-right" />
-    </div>
+            <NavLink to="/search" className={navItem}>
+              <SearchIcon className="size-4" /> Search
+            </NavLink>
+            <NavLink to="/settings" className={navItem}>
+              <SettingsIcon className="size-4" /> Settings
+            </NavLink>
+            {import.meta.env.DEV && (
+              <NavLink to="/debug/youtube" className={cn(navItem({ isActive: false }), "mt-auto")}>
+                <BugIcon className="size-4" /> Player test
+              </NavLink>
+            )}
+          </nav>
+        )}
+        <main className="min-w-0 flex-1 overflow-auto">
+          <Outlet />
+        </main>
+        <Toaster richColors position="bottom-right" />
+      </div>
+    </ThemeProvider>
   );
 }

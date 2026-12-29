@@ -1,6 +1,7 @@
 import { useMemo, type ComponentProps } from "react";
 import MDEditor from "@uiw/react-md-editor";
 import rehypeSanitize from "rehype-sanitize";
+import { useColorMode } from "@/app/colorMode";
 import { PreviewLink } from "@/features/watch/PreviewLink";
 import { rehypeTimestamps } from "@/features/watch/rehypeTimestamps";
 
@@ -12,6 +13,7 @@ export function ChatMarkdown({
   text: string;
   onSeek: (seconds: number) => void;
 }) {
+  const colorMode = useColorMode();
   const components = useMemo(
     () => ({
       a: (props: ComponentProps<"a"> & { node?: unknown }) => (
@@ -21,7 +23,7 @@ export function ChatMarkdown({
     [onSeek],
   );
   return (
-    <div data-color-mode="light">
+    <div data-color-mode={colorMode}>
       <MDEditor.Markdown
         source={text}
         // Sanitize first: answers are written by the AI, and the app can call Rust

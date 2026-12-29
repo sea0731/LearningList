@@ -13,6 +13,7 @@ import rehypeSanitize from "rehype-sanitize";
 import { CheckIcon, ClockIcon, LoaderIcon, TriangleAlertIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useData } from "@/app/DataProvider";
+import { useColorMode } from "@/app/colorMode";
 import { firstHit } from "@/features/search/highlight";
 import { cn } from "@/lib/utils";
 import { addToQuestions } from "./noteQuestions";
@@ -63,6 +64,7 @@ export function NoteEditor({
   highlight,
 }: NoteEditorProps) {
   const boxRef = useRef<HTMLDivElement>(null);
+  const colorMode = useColorMode();
   const { items } = useData();
   const save = useCallback(
     async (text: string) => {
@@ -121,7 +123,7 @@ export function NoteEditor({
   );
 
   return (
-    <div ref={boxRef} className="flex h-full min-h-96 flex-col" data-color-mode="light">
+    <div ref={boxRef} className="flex h-full min-h-96 flex-col" data-color-mode={colorMode}>
       <div className="flex h-8 shrink-0 items-center gap-2 px-3">
         {header}
         <span className="ml-auto">
