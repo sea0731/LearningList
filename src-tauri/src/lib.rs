@@ -2,6 +2,7 @@ mod ai;
 mod backup;
 mod commands;
 mod db;
+mod hackmd;
 mod secrets;
 mod youtube;
 
@@ -46,6 +47,14 @@ pub fn run() {
             ai::ai_models,
             ai::ai_ask,
             ai::ai_cancel,
+            hackmd::hackmd_status,
+            hackmd::hackmd_connect,
+            hackmd::hackmd_disconnect,
+            hackmd::hackmd_me,
+            hackmd::hackmd_notes,
+            hackmd::hackmd_note,
+            hackmd::hackmd_create,
+            hackmd::hackmd_update,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
