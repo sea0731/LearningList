@@ -11,6 +11,7 @@ import { exportFile } from "@/lib/exportFile";
 import { useAsync } from "@/lib/useAsync";
 import { AddVideoDialog } from "./AddVideoDialog";
 import { exportFileName, lessonMarkdown } from "./exportMarkdown";
+import { LessonProgress } from "./LessonProgress";
 import { VideoList } from "./VideoList";
 import { addVideo, moveId, refreshMissingTitles } from "./videos";
 
@@ -148,6 +149,10 @@ export function LessonPage() {
           </Button>
         </div>
       </div>
+
+      {list.length > 0 && (
+        <LessonProgress done={list.filter((i) => i.done).length} total={list.length} />
+      )}
 
       {videos.data?.length === 0 && (
         <div className="text-muted-foreground flex flex-col items-center gap-3 rounded-lg border border-dashed p-12 text-center">

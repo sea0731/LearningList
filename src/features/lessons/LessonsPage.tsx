@@ -17,6 +17,7 @@ import { useAsync } from "@/lib/useAsync";
 import { ImportPlaylistDialog } from "./ImportPlaylistDialog";
 import type { ImportResult } from "./importPlaylist";
 import { LessonDialog } from "./LessonDialog";
+import { LessonProgress } from "./LessonProgress";
 
 /** The lessons list: the app's start page. */
 export function LessonsPage() {
@@ -113,9 +114,13 @@ export function LessonsPage() {
               {lesson.description && (
                 <p className="text-muted-foreground line-clamp-2 text-sm">{lesson.description}</p>
               )}
-              <p className="text-muted-foreground mt-auto text-xs">
+              <LessonProgress
+                className="mt-auto pt-1"
+                done={lesson.doneCount}
+                total={lesson.videoCount}
+              />
+              <p className="text-muted-foreground text-xs">
                 {lesson.videoCount} {lesson.videoCount === 1 ? "video" : "videos"} ·{" "}
-                {lesson.doneCount > 0 && `${lesson.doneCount} / ${lesson.videoCount} done · `}
                 {lesson.lastOpenedAt
                   ? `opened ${timeAgo(lesson.lastOpenedAt)}`
                   : `created ${timeAgo(lesson.createdAt)}`}

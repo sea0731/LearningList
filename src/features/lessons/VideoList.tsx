@@ -115,7 +115,12 @@ function VideoRow({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        "bg-card flex items-center gap-3 rounded-lg border p-2",
+        "bg-card flex items-center gap-3 rounded-lg border border-l-4 p-2",
+        item.done
+          ? "border-l-green-600 dark:border-l-green-500"
+          : resumeAt(item.lastPosition) > 0
+            ? "border-l-blue-500"
+            : "border-l-border",
         isDragging && "relative z-10 shadow-lg",
       )}
     >
@@ -188,5 +193,7 @@ function Progress({ item }: { item: LessonItem }) {
   }
   const at = resumeAt(item.lastPosition);
   if (at === 0) return null;
-  return <div className="text-muted-foreground text-xs">Continues at {formatTime(at)}</div>;
+  return (
+    <div className="text-xs text-blue-700 dark:text-blue-400">Continues at {formatTime(at)}</div>
+  );
 }
