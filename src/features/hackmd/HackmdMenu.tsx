@@ -108,12 +108,14 @@ export function HackmdMenu({ item, noteRef, onChanged }: HackmdMenuProps) {
     setConfirmUnlink(false);
     return run(async () => {
       const local = await settle();
-      // HackMD's text is the newest; without a connection, the copy here is kept
+      // HackMD's text is the newest, unless the app has changes not sent yet
       let text = local;
-      try {
-        text = (await hackmdCommands.note(item.hackmdNoteId!)).content;
-      } catch (e) {
-        toast.warning(`Kept the copy in the app: ${describeHackmdError(e)}`);
+      if (!(await items.get(item.id))?.hackmdDirty) {
+        try {
+          text = (await hackmdCommands.note(item.hackmdNoteId!)).content;
+        } catch (e) {
+          toast.warning(`Kept the copy in the app: ${describeHackmdError(e)}`);
+        }
       }
       await items.unlinkHackmd(item.id, text);
       return "Unlinked: the note is local again";

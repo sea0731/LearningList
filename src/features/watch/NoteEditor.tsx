@@ -30,6 +30,10 @@ export interface NoteEditorProps {
   noteRef?: Ref<NoteHandle>;
   /** Shown at the left of the bar above the editor (e.g. the HackMD menu). */
   header?: ReactNode;
+  /** Called after each save (e.g. to send the note to HackMD a bit later). */
+  onSaved?: () => void;
+  /** No typing for now (e.g. while HackMD is checked for a newer text). */
+  readOnly?: boolean;
 }
 
 export interface NoteHandle {
@@ -42,11 +46,23 @@ export interface NoteHandle {
 }
 
 /** Edits a video's note (Markdown, with preview) and saves it by itself. */
-export function NoteEditor({ itemId, initial, getTime, onSeek, noteRef, header }: NoteEditorProps) {
+export function NoteEditor({
+  itemId,
+  initial,
+  getTime,
+  onSeek,
+  noteRef,
+  header,
+  onSaved,
+  readOnly = false,
+}: NoteEditorProps) {
   const { items } = useData();
   const save = useCallback(
-    (text: string) => queueSave(itemId, () => items.updateNote(itemId, text)),
-    [items, itemId],
+    async (text: string) => {
+      await queueSave(itemId, () => items.updateNote(itemId, text));
+      onSaved?.();
+    },
+    [items, itemId, onSaved],
   );
   const { text, setText, getText, status, flush } = useAutosave(initial, save, (e) =>
     toast.error(`Couldn't save the note: ${String(e)}`),
@@ -98,7 +114,11 @@ export function NoteEditor({ itemId, initial, getTime, onSeek, noteRef, header }
         extraCommands={getExtraCommands()}
         previewOptions={previewOptions}
         className="min-h-0 flex-1 rounded-none! border-x-0! border-b-0! shadow-none!"
-        textareaProps={{ "aria-label": "Note", placeholder: "Write your note in Markdown…" }}
+        textareaProps={{
+          "aria-label": "Note",
+          placeholder: "Write your note in Markdown…",
+          readOnly,
+        }}
       />
     </div>
   );

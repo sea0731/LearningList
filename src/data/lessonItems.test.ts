@@ -62,8 +62,7 @@ describe("lessonItemsRepo", () => {
       noteMarkdown: "# From HackMD",
     });
 
-    await items.setHackmdSeen(item.id, "1800");
-    expect((await items.get(item.id))?.hackmdSeenAt).toBe("1800");
+    expect((await items.get(item.id))?.hackmdBase).toBe("# From HackMD");
 
     await items.unlinkHackmd(item.id, "# Latest text");
     expect(await items.get(item.id)).toMatchObject({
@@ -71,6 +70,35 @@ describe("lessonItemsRepo", () => {
       hackmdNoteId: null,
       hackmdSeenAt: null,
       noteMarkdown: "# Latest text",
+    });
+  });
+
+  it("tracks changes a linked note has to send to HackMD", async () => {
+    const item = await add("a");
+    await items.updateNote(item.id, "local edit");
+    expect((await items.get(item.id))?.hackmdDirty).toBe(false); // not linked
+
+    await items.linkHackmd(item.id, { noteId: "n1", content: "base", seenAt: "1" });
+    await items.updateNote(item.id, "changed");
+    expect((await items.get(item.id))?.hackmdDirty).toBe(true);
+    await items.updateNote(item.id, "base"); // typed back to HackMD's text
+    expect((await items.get(item.id))?.hackmdDirty).toBe(false);
+
+    await items.updateNote(item.id, "sent");
+    await items.markSynced(item.id, "sent", "2");
+    expect(await items.get(item.id)).toMatchObject({ hackmdDirty: false, hackmdBase: "sent" });
+
+    // Typed again while the save to HackMD was on its way: still to be sent
+    await items.updateNote(item.id, "newer");
+    await items.markSynced(item.id, "sent", "3");
+    expect((await items.get(item.id))?.hackmdDirty).toBe(true);
+
+    await items.takeRemote(item.id, "from HackMD", "4");
+    expect(await items.get(item.id)).toMatchObject({
+      noteMarkdown: "from HackMD",
+      hackmdBase: "from HackMD",
+      hackmdDirty: false,
+      hackmdSeenAt: "4",
     });
   });
 

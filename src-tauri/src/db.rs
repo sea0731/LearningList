@@ -14,12 +14,20 @@ pub const DB_FILE: &str = "learninglist.db";
 
 /// All migrations, oldest first. Add new ones at the end; never change an old one.
 pub fn migrations() -> Vec<Migration> {
-    vec![Migration {
-        version: 1,
-        description: "init",
-        sql: include_str!("../migrations/0001_init.sql"),
-        kind: MigrationKind::Up,
-    }]
+    vec![
+        Migration {
+            version: 1,
+            description: "init",
+            sql: include_str!("../migrations/0001_init.sql"),
+            kind: MigrationKind::Up,
+        },
+        Migration {
+            version: 2,
+            description: "hackmd_sync",
+            sql: include_str!("../migrations/0002_hackmd_sync.sql"),
+            kind: MigrationKind::Up,
+        },
+    ]
 }
 
 #[cfg(test)]
