@@ -98,7 +98,7 @@ function ImportForm({ onImported }: { onImported: Props["onImported"] }) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex min-w-0 flex-col gap-5">
       <form onSubmit={submit} className="flex flex-col gap-2">
         <Label htmlFor="playlist-link">Playlist link</Label>
         <div className="flex gap-2">
