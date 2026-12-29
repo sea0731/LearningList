@@ -298,7 +298,7 @@ CI green → merge PR to `main` → tick the box here.
 ### [ ] Step 19 — Connect YouTube
 - [ ] 👤 Create a Google Cloud project, enable **YouTube Data API v3**, consent screen (External,
   Testing, yourself as test user), **Desktop** OAuth client
-- [ ] 🤖 **Settings → YouTube → Connect**: browser sign-in, loopback redirect, token refresh in
+- [x] 🤖 **Settings → YouTube → Connect**: browser sign-in, loopback redirect, token refresh in
   Rust, retry once on 401
 - ✅ Connect → Settings shows your channel name; still works an hour later
 

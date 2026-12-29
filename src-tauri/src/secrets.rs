@@ -15,6 +15,9 @@ const SERVICE: &str = "com.sea0731.learninglist";
 pub enum SecretName {
     GeminiApiKey,
     HackmdToken,
+    GoogleClientId,
+    GoogleClientSecret,
+    GoogleRefreshToken,
 }
 
 impl SecretName {
@@ -22,6 +25,9 @@ impl SecretName {
         match self {
             SecretName::GeminiApiKey => "gemini-api-key",
             SecretName::HackmdToken => "hackmd-token",
+            SecretName::GoogleClientId => "google-client-id",
+            SecretName::GoogleClientSecret => "google-client-secret",
+            SecretName::GoogleRefreshToken => "google-refresh-token",
         }
     }
 }
