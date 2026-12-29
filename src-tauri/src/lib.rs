@@ -1,6 +1,8 @@
+mod ai;
 mod backup;
 mod commands;
 mod db;
+mod secrets;
 mod youtube;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -15,6 +17,7 @@ pub fn run() {
                 .build(),
         )
         .manage(commands::selftest::SelfTest::from_env())
+        .manage(secrets::Secrets::credential_manager())
         .setup(|app| {
             // Before the UI opens the database: swap in a backup chosen with Restore
             match backup::apply_pending_restore(app.handle()) {
@@ -36,6 +39,10 @@ pub fn run() {
             backup::backup_stage_restore,
             backup::backup_restart,
             youtube::youtube_video_meta,
+            ai::ai_key_status,
+            ai::ai_key_save,
+            ai::ai_key_remove,
+            ai::ai_models,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

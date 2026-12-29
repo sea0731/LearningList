@@ -38,6 +38,15 @@ vi.mock("@/lib/youtube/meta", () => ({
   })),
 }));
 
+vi.mock("@/lib/aiCommands", () => ({
+  aiCommands: {
+    keyStatus: vi.fn().mockResolvedValue({ set: false, last4: null }),
+    saveKey: vi.fn().mockResolvedValue({ set: true, last4: "abcd" }),
+    removeKey: vi.fn().mockResolvedValue({ set: false, last4: null }),
+    models: vi.fn().mockResolvedValue([]),
+  },
+}));
+
 vi.mock("@tauri-apps/plugin-opener", () => ({
   openUrl: vi.fn().mockResolvedValue(undefined),
 }));

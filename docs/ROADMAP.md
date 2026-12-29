@@ -214,11 +214,11 @@ CI green → merge PR to `main` → tick the box here.
   code.
 
 ### [ ] Step 12 — Secrets & Gemini key in Settings
-- [ ] 🤖 Rust `secrets` module: save / read / delete with `keyring` (Windows Credential Manager);
+- [x] 🤖 Rust `secrets` module: save / read / delete with `keyring` (Windows Credential Manager);
   the UI can only ask "is a key set?" and "last 4 characters"
-- [ ] 🤖 **Settings → AI assistant**: paste the key → Rust checks it with `GET /v1beta/models` (costs
+- [x] 🤖 **Settings → AI assistant**: paste the key → Rust checks it with `GET /v1beta/models` (costs
   no quota) → saved; **Remove key**; model choice (Flash models first); the free-tier privacy note
-- [ ] 👤 Create a Gemini API key at aistudio.google.com (Get API key; no billing needed)
+- [x] 👤 Create a Gemini API key at aistudio.google.com (Get API key; no billing needed)
 - ✅ A wrong key shows an error; a right key saves and shows `…abcd`; it's in Credential Manager,
   not in the database
 

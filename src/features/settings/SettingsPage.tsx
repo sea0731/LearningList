@@ -16,6 +16,7 @@ import {
 import { getAppInfo, type AppInfo } from "@/lib/appInfo";
 import { backupCommands, type BackupFile } from "@/lib/backup";
 import { dialogs } from "@/lib/dialogs";
+import { AiSection } from "./AiSection";
 import { AUTO_BACKUPS_KEPT, backUpNow, backupFolder } from "./backup";
 
 const formatSize = (bytes: number) =>
@@ -169,6 +170,8 @@ export function SettingsPage() {
           )}
         </CardContent>
       </Card>
+
+      <AiSection />
 
       <Card>
         <CardHeader>

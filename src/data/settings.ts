@@ -5,7 +5,9 @@ export type SettingKey =
   | "backupFolder"
   | "lastAutoBackupAt"
   /** Share of the watch page's width for the video, e.g. "0.5". */
-  | "watchSplit";
+  | "watchSplit"
+  /** The Gemini model for the assistant, e.g. "gemini-2.5-flash". */
+  | "aiModel";
 
 export function settingsRepo(db: Db) {
   return {
