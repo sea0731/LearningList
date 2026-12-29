@@ -11,6 +11,8 @@ export interface Lesson {
   updatedAt: string;
   /** Number of videos in the lesson. */
   videoCount: number;
+  /** Number of videos marked done. */
+  doneCount: number;
 }
 
 interface LessonRow {
@@ -22,6 +24,7 @@ interface LessonRow {
   created_at: string;
   updated_at: string;
   video_count: number;
+  done_count: number | null;
 }
 
 const toLesson = (r: LessonRow): Lesson => ({
@@ -33,10 +36,13 @@ const toLesson = (r: LessonRow): Lesson => ({
   createdAt: r.created_at,
   updatedAt: r.updated_at,
   videoCount: Number(r.video_count),
+  doneCount: Number(r.done_count ?? 0),
 });
 
 const SELECT = `
-  SELECT l.*, (SELECT COUNT(*) FROM lesson_items i WHERE i.lesson_id = l.id) AS video_count
+  SELECT l.*,
+    (SELECT COUNT(*) FROM lesson_items i WHERE i.lesson_id = l.id) AS video_count,
+    (SELECT SUM(i.done) FROM lesson_items i WHERE i.lesson_id = l.id) AS done_count
   FROM lessons l`;
 
 function cleanTitle(title: string): string {

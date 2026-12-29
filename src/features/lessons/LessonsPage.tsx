@@ -115,6 +115,7 @@ export function LessonsPage() {
               )}
               <p className="text-muted-foreground mt-auto text-xs">
                 {lesson.videoCount} {lesson.videoCount === 1 ? "video" : "videos"} ·{" "}
+                {lesson.doneCount > 0 && `${lesson.doneCount} / ${lesson.videoCount} done · `}
                 {lesson.lastOpenedAt
                   ? `opened ${timeAgo(lesson.lastOpenedAt)}`
                   : `created ${timeAgo(lesson.createdAt)}`}

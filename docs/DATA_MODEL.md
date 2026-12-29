@@ -46,6 +46,10 @@ Deleting a video deletes its note and its chats.
 | `note_source` | `'local'` / `'hackmd'` | Phase 6 |
 | `note_markdown` | TEXT | the note (for HackMD notes: the last loaded / saved text) |
 | `hackmd_note_id`, `hackmd_seen_at` | TEXT? | Phase 6 |
+| `hackmd_base` | TEXT? | HackMD's text at the last sync (migration 0002) |
+| `hackmd_dirty` | 0 / 1 | 1 = changes not sent to HackMD yet (migration 0002) |
+| `last_position` | REAL | seconds where the video was left; 0 after it was watched to the end (migration 0004) |
+| `done` | 0 / 1 | watched: marked by hand, or automatically at 95% (migration 0004) |
 | `created_at`, `updated_at` | TEXT | |
 
 The note is a column of the video's row: **one video ↔ one note** by construction.

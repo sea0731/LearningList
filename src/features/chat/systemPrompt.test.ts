@@ -12,6 +12,7 @@ const lesson: Lesson = {
   createdAt: "",
   updatedAt: "",
   videoCount: 3,
+  doneCount: 0,
 };
 
 const item = (id: string, title: string, note: string): LessonItem => ({
@@ -28,6 +29,8 @@ const item = (id: string, title: string, note: string): LessonItem => ({
   hackmdSeenAt: null,
   hackmdBase: null,
   hackmdDirty: false,
+  lastPosition: 0,
+  done: false,
   createdAt: "",
   updatedAt: "",
 });
