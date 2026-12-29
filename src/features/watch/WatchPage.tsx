@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import {
   ArrowLeftIcon,
   CheckIcon,
+  CircleIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ExternalLinkIcon,
@@ -165,11 +166,18 @@ function WatchLayout({
         <Button
           variant={done ? "default" : "outline"}
           size="sm"
-          aria-pressed={done}
           title={done ? "Watched. Click to mark it not done." : "Mark this video as watched"}
           onClick={() => setDone(item.id, !done)}
         >
-          <CheckIcon /> Done
+          {done ? (
+            <>
+              <CheckIcon /> Done
+            </>
+          ) : (
+            <>
+              <CircleIcon /> Mark done
+            </>
+          )}
         </Button>
         <Button
           variant={chatOpen ? "default" : "outline"}

@@ -98,8 +98,7 @@ describe("Watch progress", () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const { db, lesson, items, added } = await lessonWithVideos("aaaaaaaaaaa");
     renderApp(watchPath(lesson.id, added[0].id), db);
-    const done = await screen.findByRole("button", { name: "Done" });
-    expect(done).toHaveAttribute("aria-pressed", "false");
+    expect(await screen.findByRole("button", { name: "Mark done" })).toBeInTheDocument();
 
     Object.assign(fakePlayer, { time: 300, state: PlayerState.PLAYING });
     act(() => vi.advanceTimersByTime(PROGRESS_EVERY_MS));
@@ -107,7 +106,7 @@ describe("Watch progress", () => {
 
     Object.assign(fakePlayer, { time: 580 });
     act(() => vi.advanceTimersByTime(PROGRESS_EVERY_MS));
-    await waitFor(() => expect(done).toHaveAttribute("aria-pressed", "true"));
+    expect(await screen.findByRole("button", { name: "Done" })).toBeInTheDocument();
     // Finished: the next time starts from the beginning
     await waitFor(async () =>
       expect(await items.get(added[0].id)).toMatchObject({ done: true, lastPosition: 0 }),
@@ -119,8 +118,8 @@ describe("Watch progress", () => {
     const { db, lesson, items, added } = await lessonWithVideos("aaaaaaaaaaa", "bbbbbbbbbbb");
     renderApp(watchPath(lesson.id, added[0].id), db);
 
-    await user.click(await screen.findByRole("button", { name: "Done" }));
-    expect(screen.getByRole("button", { name: "Done" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(await screen.findByRole("button", { name: "Mark done" }));
+    expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument();
     await waitFor(async () => expect((await items.get(added[0].id))?.done).toBe(true));
 
     await user.click(screen.getByRole("link", { name: "Rust" }));
@@ -128,5 +127,21 @@ describe("Watch progress", () => {
     const nav = screen.getByRole("navigation", { name: "Main" });
     await user.click(within(nav).getByRole("link", { name: /Lessons/ }));
     expect(await screen.findByText(/1 \/ 2 done/)).toBeInTheDocument();
+  });
+
+  it("the lesson page's video menu marks a video done and not done", async () => {
+    const user = userEvent.setup();
+    const { db, lesson, items, added } = await lessonWithVideos("aaaaaaaaaaa");
+    renderApp(`/lessons/${lesson.id}`, db);
+
+    await user.click(await screen.findByRole("button", { name: "Options for Video aaaaaaaaaaa" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Mark as done" }));
+    expect(await screen.findByText("Done")).toBeInTheDocument();
+    expect((await items.get(added[0].id))?.done).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: "Options for Video aaaaaaaaaaa" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Mark as not done" }));
+    await waitFor(() => expect(screen.queryByText("Done")).toBeNull());
+    expect((await items.get(added[0].id))?.done).toBe(false);
   });
 });

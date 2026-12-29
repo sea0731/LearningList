@@ -310,7 +310,7 @@ CI green → merge PR to `main` → tick the box here.
 
 ## Phase 8 — Progress & search
 
-### [ ] Step 21 — Watch progress
+### [x] Step 21 — Watch progress
 - [x] 🤖 Remember the last position per video; opening it again continues there
 - [x] 🤖 Mark a video **Done** (also automatically near the end); lesson cards show "3 / 10 done"
 - ✅ Stop halfway, restart the app, reopen → continues at the same place
