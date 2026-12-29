@@ -20,8 +20,9 @@ and a Rust backend in the same process. There is no server; data lives in a loca
 │    db.rs          database file name + migrations (migrations/*.sql)   │
 │    backup.rs      backup files, restore on start                       │
 │    youtube.rs     YouTube oEmbed (title, channel)                      │
-│    secrets/       Windows Credential Manager (keyring)      (Step 12)  │
-│    clients/       Gemini, HackMD, YouTube HTTP clients      (Step 13+) │
+│    secrets.rs     Windows Credential Manager (keyring)                 │
+│    ai/            AI assistant: Gemini client, key + model commands    │
+│    hackmd/        HackMD client                             (Step 16)  │
 │    plugins        SQLite (tauri-plugin-sql), opener, …                 │
 │                                                                        │
 └────────────────────────────────────────────────────────────────────────┘
@@ -53,6 +54,8 @@ and a Rust backend in the same process. There is no server; data lives in a loca
 | `src-tauri/src/lib.rs` | Builds the Tauri app: plugins and command list |
 | `src-tauri/src/db.rs`, `src-tauri/migrations/` | Database migrations (run by the SQL plugin) |
 | `src-tauri/src/commands/` | Tauri commands, each with unit tests |
+| `src-tauri/src/secrets.rs` | Secrets in Windows Credential Manager; the UI only sees "set?" and the last 4 characters |
+| `src-tauri/src/ai/` | AI assistant (Gemini): key check, model list, errors mapped to `AiError` |
 | `src-tauri/tauri.conf.json` | App name, window, bundle (installer) settings |
 
 ## Commands
