@@ -27,6 +27,7 @@ import { watchPath } from "./paths";
 import { neighbours, parseSplit } from "./split";
 import { SplitDivider } from "./SplitDivider";
 import { useWatchProgress } from "./useWatchProgress";
+import { SHORTCUTS, useWatchShortcuts } from "./useWatchShortcuts";
 import { YouTubePlayer } from "./YouTubePlayer";
 
 /** Wide enough for video and note side by side; narrower: video on top, note below. */
@@ -135,6 +136,10 @@ function WatchLayout({
   }
 
   const go = (to: LessonItem) => void navigate(watchPath(lesson.id, to.id));
+  useWatchShortcuts(playerRef, {
+    next: () => next && go(next),
+    previous: () => previous && go(previous),
+  });
 
   return (
     <div className="flex h-full flex-col">
@@ -156,11 +161,18 @@ function WatchLayout({
           variant="outline"
           size="sm"
           disabled={!previous}
+          title={`Previous video (${SHORTCUTS.previous})`}
           onClick={() => previous && go(previous)}
         >
           <ChevronLeftIcon /> Previous
         </Button>
-        <Button variant="outline" size="sm" disabled={!next} onClick={() => next && go(next)}>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!next}
+          title={`Next video (${SHORTCUTS.next})`}
+          onClick={() => next && go(next)}
+        >
           Next <ChevronRightIcon />
         </Button>
         <Button
@@ -228,6 +240,11 @@ function WatchLayout({
               <ExternalLinkIcon /> YouTube
             </Button>
           </div>
+          <p className="text-muted-foreground px-3 pb-3 text-xs" aria-label="Keyboard shortcuts">
+            <kbd>{SHORTCUTS.playPause}</kbd> play / pause · <kbd>{SHORTCUTS.next}</kbd> /{" "}
+            <kbd>{SHORTCUTS.previous}</kbd> next / previous video · <kbd>Ctrl+Shift+T</kbd> insert
+            the time in the note
+          </p>
         </section>
 
         {wide && (
