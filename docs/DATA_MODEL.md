@@ -31,6 +31,7 @@ Deleting a video deletes its note and its chats.
 | `title` | TEXT | required, trimmed |
 | `description` | TEXT | `''` if none |
 | `last_opened_at` | TEXT? | lessons list is sorted by this (or `created_at`), newest first |
+| `youtube_playlist_id` | TEXT? | the YouTube playlist it was imported from; importing it again adds only new videos (migration 0003) |
 | `created_at`, `updated_at` | TEXT | |
 
 ### `lesson_items` — a video and its note

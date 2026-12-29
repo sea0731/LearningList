@@ -5,6 +5,8 @@ export interface Lesson {
   title: string;
   description: string;
   lastOpenedAt: string | null;
+  /** The YouTube playlist the lesson was imported from, if any. */
+  youtubePlaylistId: string | null;
   createdAt: string;
   updatedAt: string;
   /** Number of videos in the lesson. */
@@ -16,6 +18,7 @@ interface LessonRow {
   title: string;
   description: string;
   last_opened_at: string | null;
+  youtube_playlist_id: string | null;
   created_at: string;
   updated_at: string;
   video_count: number;
@@ -26,6 +29,7 @@ const toLesson = (r: LessonRow): Lesson => ({
   title: r.title,
   description: r.description,
   lastOpenedAt: r.last_opened_at,
+  youtubePlaylistId: r.youtube_playlist_id,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
   videoCount: Number(r.video_count),
@@ -56,13 +60,32 @@ export function lessonsRepo(db: Db) {
       return rows[0] ? toLesson(rows[0]) : null;
     },
 
-    async create(input: { title: string; description?: string }): Promise<Lesson> {
+    /** The lesson imported from this YouTube playlist (the oldest one, if several). */
+    async findByPlaylist(playlistId: string): Promise<Lesson | null> {
+      const rows = await db.select<LessonRow>(
+        `${SELECT} WHERE l.youtube_playlist_id = $1 ORDER BY l.created_at LIMIT 1`,
+        [playlistId],
+      );
+      return rows[0] ? toLesson(rows[0]) : null;
+    },
+
+    async create(input: {
+      title: string;
+      description?: string;
+      youtubePlaylistId?: string;
+    }): Promise<Lesson> {
       const id = newId();
       const time = now();
       await db.execute(
-        `INSERT INTO lessons (id, title, description, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $4)`,
-        [id, cleanTitle(input.title), input.description?.trim() ?? "", time],
+        `INSERT INTO lessons (id, title, description, youtube_playlist_id, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $5)`,
+        [
+          id,
+          cleanTitle(input.title),
+          input.description?.trim() ?? "",
+          input.youtubePlaylistId ?? null,
+          time,
+        ],
       );
       return (await this.get(id))!;
     },

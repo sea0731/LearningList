@@ -1,4 +1,5 @@
-//! Google sign-in for the YouTube Data API (read-only), and the few YouTube calls the app needs.
+//! Google sign-in for the YouTube Data API (read-only), and the few YouTube calls the app needs:
+//! the channel name, the user's playlists, and a playlist's videos.
 //!
 //! OAuth for installed apps: the browser opens Google's sign-in page, Google sends the browser
 //! back to `http://127.0.0.1:<port>` where this module listens once, and the code is swapped for
@@ -475,6 +476,91 @@ impl Google<'_> {
         Ok(Channel { title })
     }
 
+    /// All `items` of a paged list call, following `nextPageToken` (at most `MAX_PAGES` pages).
+    async fn all_items(
+        &self,
+        path: &str,
+        query: &[(&str, &str)],
+    ) -> Result<Vec<Value>, YoutubeError> {
+        let mut items = Vec::new();
+        let mut page_token = String::new();
+        for _ in 0..MAX_PAGES {
+            let mut q = query.to_vec();
+            q.push(("maxResults", "50"));
+            if !page_token.is_empty() {
+                q.push(("pageToken", &page_token));
+            }
+            let v = self.api_get(path, &q).await?;
+            if let Some(page) = v["items"].as_array() {
+                items.extend(page.iter().cloned());
+            }
+            match v["nextPageToken"].as_str() {
+                Some(next) if !next.is_empty() => page_token = next.to_string(),
+                _ => break,
+            }
+        }
+        Ok(items)
+    }
+
+    /// The signed-in user's own playlists.
+    pub async fn my_playlists(&self) -> Result<Vec<PlaylistSummary>, YoutubeError> {
+        let items = self
+            .all_items(
+                "playlists",
+                &[("part", "snippet,contentDetails"), ("mine", "true")],
+            )
+            .await?;
+        Ok(items
+            .iter()
+            .filter_map(|p| {
+                Some(PlaylistSummary {
+                    id: p["id"].as_str()?.to_string(),
+                    title: text(&p["snippet"]["title"]),
+                    video_count: p["contentDetails"]["itemCount"].as_u64().unwrap_or(0),
+                })
+            })
+            .collect())
+    }
+
+    /// A playlist with its videos in order. Deleted and private videos are left out (counted
+    /// in `skipped`).
+    pub async fn playlist(&self, playlist_id: &str) -> Result<Playlist, YoutubeError> {
+        if !is_playlist_id(playlist_id) {
+            return Err(YoutubeError::NotFound {
+                message: "that's not a playlist id".into(),
+            });
+        }
+        let found = self
+            .api_get("playlists", &[("part", "snippet"), ("id", playlist_id)])
+            .await?;
+        let Some(info) = found["items"].as_array().and_then(|a| a.first()) else {
+            return Err(YoutubeError::NotFound {
+                message: "no such playlist".into(),
+            });
+        };
+        let items = self
+            .all_items(
+                "playlistItems",
+                &[("part", "snippet,status"), ("playlistId", playlist_id)],
+            )
+            .await?;
+        let mut videos = Vec::new();
+        let mut skipped = 0;
+        for item in &items {
+            match playlist_video(item) {
+                Some(v) => videos.push(v),
+                None => skipped += 1,
+            }
+        }
+        Ok(Playlist {
+            id: playlist_id.to_string(),
+            title: text(&info["snippet"]["title"]),
+            channel: text(&info["snippet"]["channelTitle"]),
+            videos,
+            skipped,
+        })
+    }
+
     /// Forgets the connection, and tells Google the token is no longer used.
     pub async fn disconnect(&self) -> Result<(), YoutubeError> {
         if let Ok(token) = self.refresh_token() {
@@ -498,6 +584,65 @@ impl Google<'_> {
 #[serde(rename_all = "camelCase")]
 pub struct Channel {
     pub title: String,
+}
+
+/// Pages of 50 followed at most: 2,500 videos, and quota for any real playlist.
+const MAX_PAGES: usize = 50;
+
+fn text(v: &Value) -> String {
+    v.as_str().unwrap_or("").trim().to_string()
+}
+
+/// Playlist ids are letters, digits, `-` and `_` (e.g. `PL…`, `OLAK5uy_…`).
+pub fn is_playlist_id(id: &str) -> bool {
+    (2..=64).contains(&id.len())
+        && id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+}
+
+/// The video of a playlist item, or `None` when it was deleted or is private.
+fn playlist_video(item: &Value) -> Option<PlaylistVideo> {
+    let snippet = &item["snippet"];
+    let video_id = snippet["resourceId"]["videoId"].as_str()?;
+    let private = item["status"]["privacyStatus"].as_str() == Some("private");
+    // Deleted and private videos have no owner channel
+    let channel = snippet["videoOwnerChannelTitle"].as_str()?;
+    if private || video_id.len() != 11 {
+        return None;
+    }
+    Some(PlaylistVideo {
+        video_id: video_id.to_string(),
+        title: text(&snippet["title"]),
+        channel: channel.trim().to_string(),
+    })
+}
+
+#[derive(Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PlaylistSummary {
+    pub id: String,
+    pub title: String,
+    pub video_count: u64,
+}
+
+#[derive(Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct PlaylistVideo {
+    pub video_id: String,
+    pub title: String,
+    pub channel: String,
+}
+
+#[derive(Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Playlist {
+    pub id: String,
+    pub title: String,
+    pub channel: String,
+    pub videos: Vec<PlaylistVideo>,
+    /// Deleted or private videos left out
+    pub skipped: u32,
 }
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
@@ -597,6 +742,23 @@ pub async fn youtube_channel(
     session: State<'_, GoogleSession>,
 ) -> Result<Channel, YoutubeError> {
     google(&secrets, &session)?.channel().await
+}
+
+#[tauri::command]
+pub async fn youtube_playlists(
+    secrets: State<'_, Secrets>,
+    session: State<'_, GoogleSession>,
+) -> Result<Vec<PlaylistSummary>, YoutubeError> {
+    google(&secrets, &session)?.my_playlists().await
+}
+
+#[tauri::command]
+pub async fn youtube_playlist(
+    secrets: State<'_, Secrets>,
+    session: State<'_, GoogleSession>,
+    playlist_id: String,
+) -> Result<Playlist, YoutubeError> {
+    google(&secrets, &session)?.playlist(&playlist_id).await
 }
 
 #[tauri::command]

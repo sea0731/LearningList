@@ -11,6 +11,29 @@ export interface YoutubeChannel {
   title: string;
 }
 
+/** One of the signed-in user's playlists. */
+export interface PlaylistSummary {
+  id: string;
+  title: string;
+  videoCount: number;
+}
+
+export interface PlaylistVideo {
+  videoId: string;
+  title: string;
+  channel: string;
+}
+
+/** A playlist with its videos in order, without deleted and private ones. */
+export interface Playlist {
+  id: string;
+  title: string;
+  channel: string;
+  videos: PlaylistVideo[];
+  /** Deleted or private videos left out */
+  skipped: number;
+}
+
 /** Errors from the Rust `google` module (`src-tauri/src/google.rs`). */
 export type YoutubeError =
   | { kind: "noClient" }
@@ -30,6 +53,10 @@ export const youtubeAccount = {
   /** Opens Google's sign-in in the browser; resolves when it comes back (up to 5 minutes). */
   connect: () => invoke<YoutubeChannel>("youtube_connect"),
   channel: () => invoke<YoutubeChannel>("youtube_channel"),
+  /** The signed-in user's own playlists. */
+  playlists: () => invoke<PlaylistSummary[]>("youtube_playlists"),
+  /** Any playlist the user can see (their own, or public/unlisted ones). */
+  playlist: (playlistId: string) => invoke<Playlist>("youtube_playlist", { playlistId }),
   disconnect: () => invoke<void>("youtube_disconnect"),
 };
 

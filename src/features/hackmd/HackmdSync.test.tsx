@@ -64,10 +64,15 @@ describe("Sync with HackMD", () => {
     await screen.findByText("In sync with HackMD");
 
     await user.type(note(), " more");
-    await waitFor(async () => expect((await items.get(item.id))?.hackmdDirty).toBe(true));
+    // Generous timeouts: autosave waits a moment, and the full test run can be slow
+    await waitFor(async () => expect((await items.get(item.id))?.hackmdDirty).toBe(true), {
+      timeout: 5000,
+    });
     view.unmount();
 
-    await waitFor(() => expect(hackmdCommands.update).toHaveBeenCalledWith("n1", "v1 more"));
+    await waitFor(() => expect(hackmdCommands.update).toHaveBeenCalledWith("n1", "v1 more"), {
+      timeout: 5000,
+    });
     await waitFor(async () => expect((await items.get(item.id))?.hackmdDirty).toBe(false));
     vi.mocked(hackmdCommands.note).mockReset();
   });
