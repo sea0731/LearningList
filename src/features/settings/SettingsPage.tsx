@@ -17,6 +17,7 @@ import { getAppInfo, type AppInfo } from "@/lib/appInfo";
 import { backupCommands, type BackupFile } from "@/lib/backup";
 import { dialogs } from "@/lib/dialogs";
 import { AiSection } from "./AiSection";
+import { AppearanceSection } from "./AppearanceSection";
 import { HackmdSection } from "./HackmdSection";
 import { YoutubeSection } from "./YoutubeSection";
 import { AUTO_BACKUPS_KEPT, backUpNow, backupFolder } from "./backup";
@@ -114,6 +115,8 @@ export function SettingsPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
       <h1 className="text-2xl font-semibold">Settings</h1>
+
+      <AppearanceSection />
 
       <Card>
         <CardHeader>

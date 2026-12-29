@@ -50,6 +50,8 @@ function windowIs(size: "wide" | "narrow") {
         matches: size === "wide" && query.includes("min-width"),
         media: query,
         addEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
         removeEventListener: () => {},
       }) as unknown as MediaQueryList,
   );
