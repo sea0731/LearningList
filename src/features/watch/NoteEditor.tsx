@@ -1,4 +1,11 @@
-import { useCallback, useImperativeHandle, useMemo, type ComponentProps, type Ref } from "react";
+import {
+  useCallback,
+  useImperativeHandle,
+  useMemo,
+  type ComponentProps,
+  type ReactNode,
+  type Ref,
+} from "react";
 import MDEditor, { getCommands, getExtraCommands, type ICommand } from "@uiw/react-md-editor";
 import rehypeSanitize from "rehype-sanitize";
 import { CheckIcon, ClockIcon, LoaderIcon, TriangleAlertIcon } from "lucide-react";
@@ -21,28 +28,38 @@ export interface NoteEditorProps {
   onSeek: (seconds: number) => void;
   /** Lets the page add text to the note through the editor (so it's saved like typing). */
   noteRef?: Ref<NoteHandle>;
+  /** Shown at the left of the bar above the editor (e.g. the HackMD menu). */
+  header?: ReactNode;
 }
 
 export interface NoteHandle {
   /** Adds a block under the note's `## Questions` heading. */
   addQuestion: (block: string) => void;
+  /** The text right now, saved or not. */
+  getText: () => string;
+  /** Saves now, if there are changes. */
+  flush: () => Promise<void>;
 }
 
 /** Edits a video's note (Markdown, with preview) and saves it by itself. */
-export function NoteEditor({ itemId, initial, getTime, onSeek, noteRef }: NoteEditorProps) {
+export function NoteEditor({ itemId, initial, getTime, onSeek, noteRef, header }: NoteEditorProps) {
   const { items } = useData();
   const save = useCallback(
     (text: string) => queueSave(itemId, () => items.updateNote(itemId, text)),
     [items, itemId],
   );
-  const { text, setText, getText, status } = useAutosave(initial, save, (e) =>
+  const { text, setText, getText, status, flush } = useAutosave(initial, save, (e) =>
     toast.error(`Couldn't save the note: ${String(e)}`),
   );
 
   useImperativeHandle(
     noteRef,
-    () => ({ addQuestion: (block) => setText(addToQuestions(getText(), block)) }),
-    [setText, getText],
+    () => ({
+      addQuestion: (block) => setText(addToQuestions(getText(), block)),
+      getText,
+      flush,
+    }),
+    [setText, getText, flush],
   );
 
   // `getTime` and `onSeek` are stable (useCallback in the watch page), so these are made once
@@ -65,8 +82,11 @@ export function NoteEditor({ itemId, initial, getTime, onSeek, noteRef }: NoteEd
 
   return (
     <div className="flex h-full min-h-96 flex-col" data-color-mode="light">
-      <div className="flex h-7 shrink-0 items-center justify-end px-3">
-        <SaveStatusLabel status={status} />
+      <div className="flex h-8 shrink-0 items-center gap-2 px-3">
+        {header}
+        <span className="ml-auto">
+          <SaveStatusLabel status={status} />
+        </span>
       </div>
       <MDEditor
         value={text}
