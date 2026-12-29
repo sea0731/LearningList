@@ -35,7 +35,7 @@ LearningList is a normal Windows app. A **release** is a GitHub Release with the
 
 **Version numbers**: `MAJOR.MINOR.PATCH`. New features → raise MINOR (`0.2.0`); only fixes →
 raise PATCH (`0.2.1`). The roadmap names the releases: `v0.1.0` after Phase 4, `v0.2.0` after the
-Claude assistant, `v0.3.0` after HackMD, `v0.4.0` after search.
+AI assistant, `v0.3.0` after HackMD, `v0.4.0` after search.
 
 **Fix a failed release**: delete the tag (`git push --delete origin v0.2.0` and
 `git tag -d v0.2.0`), delete the GitHub Release if one was made, fix the problem on `main`, then

@@ -21,12 +21,12 @@ and a Rust backend in the same process. There is no server; data lives in a loca
 │    backup.rs      backup files, restore on start                       │
 │    youtube.rs     YouTube oEmbed (title, channel)                      │
 │    secrets/       Windows Credential Manager (keyring)      (Step 12)  │
-│    clients/       Claude, HackMD, YouTube HTTP clients      (Step 13+) │
+│    clients/       Gemini, HackMD, YouTube HTTP clients      (Step 13+) │
 │    plugins        SQLite (tauri-plugin-sql), opener, …                 │
 │                                                                        │
 └────────────────────────────────────────────────────────────────────────┘
           │                                     │
-   %APPDATA%\com.sea0731.learninglist\     api.anthropic.com, api.hackmd.io,
+   %APPDATA%\com.sea0731.learninglist\     Gemini API, api.hackmd.io,
    learninglist.db                          YouTube (oEmbed, Data API)
 ```
 

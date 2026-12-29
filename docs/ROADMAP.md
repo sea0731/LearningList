@@ -2,7 +2,8 @@
 
 Windows desktop app for learning from YouTube. A **lesson** is a list of videos; every video has
 exactly one **note**, shown on the right half of the window while the video plays on the left.
-Notes live in the app, or are synced with HackMD. Claude answers questions about the lesson.
+Notes live in the app, or are synced with HackMD. An AI assistant (Google Gemini, free tier)
+answers questions about the lesson.
 
 Tauri 2 (Rust backend, React + TypeScript + Vite frontend, Tailwind). Local only: data in one
 SQLite file on this PC, no server, no account needed to open the app. Installed with a normal
@@ -14,9 +15,9 @@ Windows installer; started from the Start menu like any other app.
 CI green → merge PR to `main` → tick the box here.
 
 **Rules for the whole project**
-- Secrets (Anthropic key, HackMD token, Google refresh token) are stored in the **Windows
+- Secrets (Gemini API key, HackMD token, Google refresh token) are stored in the **Windows
   Credential Manager** (Rust `keyring` crate), never in the database and never sent to the UI.
-- Every call to the internet that needs a secret (Claude, HackMD, YouTube Data API) runs in
+- Every call to the internet that needs a secret (Gemini, HackMD, YouTube Data API) runs in
   **Rust**. The UI asks Rust through Tauri commands and only gets results back.
 - Tauri **capabilities** allow the UI only what it needs: the SQL plugin, our own commands, and
   opening links in the browser.
@@ -189,31 +190,43 @@ CI green → merge PR to `main` → tick the box here.
 - [ ] 👤 Release `v0.1.0`, install it, pin it to the taskbar
 - ✅ Installed app starts from the Start menu and keeps its data after reinstalling
 
-## Phase 5 — Claude study assistant
+## Phase 5 — AI study assistant (Gemini, free tier)
 
 **Rules**
-- You bring your own Anthropic API key (pasted in Settings, stored in Credential Manager).
-- Calls to Claude only from Rust: `POST https://api.anthropic.com/v1/messages` with
-  `"stream": true`, using `reqwest` + `eventsource-stream`. The text pieces are sent to the UI
-  through a Tauri `Channel`.
-- Claude gets: lesson title, video title and channel, the current note, the current video time,
-  and the chat so far. "Whole lesson" adds the other notes of the lesson.
-- No video transcripts at first: YouTube only lets a video's owner download captions.
-- The Claude API is paid per use, separately from a Claude.ai subscription.
+- **Gemini only for now.** Its API has a free tier (key from Google AI Studio, no card). Claude may
+  be added later as a paid second provider (see *Later*), so the Rust side has one `ai` module
+  with the Gemini client behind it, and the UI never talks about a specific provider except in
+  Settings.
+- **Free tier limits**: few requests per minute and per day, set per Google Cloud project, not
+  guaranteed and changed by Google without notice; the strongest (Pro) models aren't free. The
+  app uses a *Flash* model by default and says clearly when the daily limit is used up (it resets
+  at midnight Pacific time).
+- **Privacy**: on the free tier Google may use what is sent (your notes and questions) to improve
+  its products. Settings says so; don't put private data in notes you ask about.
+- The key is pasted in Settings and stored in Credential Manager. Calls only from Rust:
+  `POST https://generativelanguage.googleapis.com/v1beta/models/<model>:streamGenerateContent?alt=sse`
+  with the key in the `x-goog-api-key` header (never in the URL, so it isn't logged), using
+  `reqwest` + `eventsource-stream`. The text pieces are sent to the UI through a Tauri `Channel`.
+- The assistant gets: lesson title, video title and channel, the current note, the current video
+  time, and the chat so far (Gemini roles `user` / `model`, instructions in
+  `systemInstruction`). "Whole lesson" adds the other notes of the lesson.
+- Model names change often: the list in Settings comes from `GET /v1beta/models`, not from the
+  code.
 
-### [ ] Step 12 — Secrets & Anthropic key in Settings
+### [ ] Step 12 — Secrets & Gemini key in Settings
 - [ ] 🤖 Rust `secrets` module: save / read / delete with `keyring` (Windows Credential Manager);
   the UI can only ask "is a key set?" and "last 4 characters"
-- [ ] 🤖 **Settings → Claude**: paste the key → Rust checks it with a tiny call → saved;
-  **Remove key**; model choice
-- [ ] 👤 Create an API key at console.anthropic.com and set a monthly spend limit
+- [ ] 🤖 **Settings → AI assistant**: paste the key → Rust checks it with `GET /v1beta/models` (costs
+  no quota) → saved; **Remove key**; model choice (Flash models first); the free-tier privacy note
+- [ ] 👤 Create a Gemini API key at aistudio.google.com (Get API key; no billing needed)
 - ✅ A wrong key shows an error; a right key saves and shows `…abcd`; it's in Credential Manager,
   not in the database
 
-### [ ] Step 13 — Claude client in Rust
-- [ ] 🤖 `ask_claude` command: streaming request, sends text pieces through a `Channel`
-- [ ] 🤖 Clear errors: wrong key (401), rate limit (429), overloaded (529), no internet; one retry
-  on 429 / 529
+### [ ] Step 13 — Gemini client in Rust
+- [ ] 🤖 `ai_ask` command: streaming request, sends text pieces through a `Channel`
+- [ ] 🤖 Clear errors: wrong or revoked key, **per-minute limit** (wait and retry once),
+  **daily limit used up** (no retry; says when it resets), overloaded (503, one retry), answer
+  blocked by Gemini's safety filter, no internet
 - [ ] 🤖 **Stop**: cancels the running request
 - [ ] 🤖 Tests against a fake server (`wiremock`): streamed text, each error, cancel
 - ✅ `cargo test` green; a debug button streams a short answer into the window
@@ -221,8 +234,10 @@ CI green → merge PR to `main` → tick the box here.
 ### [ ] Step 14 — Chat on the watch page
 - [ ] 🤖 Chat panel that opens over the note (or next to it in a wide window)
 - [ ] 🤖 Switch **This video / Whole lesson**; system prompt built in TypeScript, tested
-- [ ] 🤖 Answers shown as Markdown; timestamps in answers can be clicked, as in the note
-- [ ] 🤖 No key yet → the panel links to Settings
+- [ ] 🤖 Answers shown as Markdown (sanitized, like the note); timestamps in answers can be
+  clicked, as in the note
+- [ ] 🤖 No key yet → the panel links to Settings; daily limit used up → says so, chat stays
+  readable
 - ✅ Ask "what is this video about?" → the answer streams in and uses your note
 
 ### [ ] Step 15 — Save chats & quick actions
@@ -230,6 +245,9 @@ CI green → merge PR to `main` → tick the box here.
 - [ ] 🤖 Quick actions: **Explain this part** (uses the current time), **Quiz me**, **Summarize my
   note**
 - [ ] 🤖 **Add to note** on an answer: appends it under `## Questions`
+- [ ] 🤖 Check whether Gemini can watch the YouTube video itself (it accepts public YouTube links
+  as input): if the free tier allows it, an **Ask about the video** action; long videos use a lot of
+  the daily quota, so it's never the default
 - [ ] 👤 Release `v0.2.0`
 - ✅ Close and reopen the video → the chat is still there; **Add to note** puts the answer in the note
 
@@ -312,7 +330,9 @@ CI green → merge PR to `main` → tick the box here.
 
 ## Later
 
-- [ ] Paste a transcript per video, for better Claude answers
+- [ ] Paste a transcript per video, for better answers
+- [ ] Claude as a second, paid AI provider (Anthropic API key; better answers, about $1–2 per 100
+  questions) if Gemini's free tier isn't enough
 - [ ] Android version (Tauri 2 mobile) + syncing between PC and phone (e.g. through Google Drive,
   as in Collection Tracker)
 - [ ] Export as PDF
