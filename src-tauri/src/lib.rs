@@ -2,6 +2,7 @@ mod ai;
 mod backup;
 mod commands;
 mod db;
+mod export;
 mod google;
 mod hackmd;
 mod secrets;
@@ -42,6 +43,7 @@ pub fn run() {
             backup::backup_prune,
             backup::backup_stage_restore,
             backup::backup_restart,
+            export::export_save_markdown,
             youtube::youtube_video_meta,
             ai::ai_key_status,
             ai::ai_key_save,

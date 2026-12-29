@@ -325,7 +325,7 @@ CI green → merge PR to `main` → tick the box here.
 
 - [x] Dark / light / system theme
 - [x] Keyboard shortcuts on the watch page (play/pause, insert time, next video)
-- [ ] Export a lesson as one Markdown file (all notes in order)
+- [x] Export a lesson as one Markdown file (all notes in order)
 - [ ] Auto-update from GitHub Releases (`tauri-plugin-updater`)
 
 ## Later

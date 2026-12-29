@@ -1,4 +1,4 @@
-import { open } from "@tauri-apps/plugin-dialog";
+import { open, save } from "@tauri-apps/plugin-dialog";
 
 /** Windows file dialogs. Tests replace this module. */
 export const dialogs = {
@@ -17,5 +17,14 @@ export const dialogs = {
       filters: [{ name: "LearningList backup", extensions: ["db"] }],
     });
     return typeof result === "string" ? result : null;
+  },
+
+  /** Lets the user choose where to save a Markdown file; null if cancelled. */
+  async saveMarkdown(defaultName: string): Promise<string | null> {
+    return save({
+      title: "Export as Markdown",
+      defaultPath: defaultName,
+      filters: [{ name: "Markdown", extensions: ["md"] }],
+    });
   },
 };

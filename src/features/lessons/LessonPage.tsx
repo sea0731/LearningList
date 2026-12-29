@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { ArrowLeftIcon, PlusIcon } from "lucide-react";
+import { ArrowLeftIcon, FileDownIcon, PlusIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useData } from "@/app/DataProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import type { LessonItem } from "@/data/lessonItems";
+import { dialogs } from "@/lib/dialogs";
+import { exportFile } from "@/lib/exportFile";
 import { useAsync } from "@/lib/useAsync";
 import { AddVideoDialog } from "./AddVideoDialog";
+import { exportFileName, lessonMarkdown } from "./exportMarkdown";
 import { VideoList } from "./VideoList";
 import { addVideo, moveId, refreshMissingTitles } from "./videos";
 
@@ -81,6 +84,20 @@ export function LessonPage() {
     videos.reload();
   }
 
+  async function onExport() {
+    if (!lesson) return;
+    try {
+      const path = await dialogs.saveMarkdown(exportFileName(lesson.title));
+      if (!path) return;
+      // Fresh from the database: notes may have changed since the list was loaded
+      const text = lessonMarkdown(lesson, await items.listByLesson(lessonId));
+      await exportFile.saveMarkdown(path, text);
+      toast.success(`Exported to ${path}`);
+    } catch (e) {
+      toast.error(`Couldn't export: ${String(e)}`);
+    }
+  }
+
   async function onConfirmRemove(item: LessonItem) {
     setRemoving(null);
     try {
@@ -117,9 +134,19 @@ export function LessonPage() {
           <h1 className="text-2xl font-semibold">{lesson.title}</h1>
           {lesson.description && <p className="text-muted-foreground mt-1">{lesson.description}</p>}
         </div>
-        <Button onClick={() => setAdding(true)}>
-          <PlusIcon /> Add video
-        </Button>
+        <div className="flex shrink-0 gap-2">
+          <Button
+            variant="outline"
+            disabled={list.length === 0}
+            title="All videos and notes of this lesson in one Markdown file"
+            onClick={() => void onExport()}
+          >
+            <FileDownIcon /> Export
+          </Button>
+          <Button onClick={() => setAdding(true)}>
+            <PlusIcon /> Add video
+          </Button>
+        </div>
       </div>
 
       {videos.data?.length === 0 && (
