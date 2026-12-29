@@ -164,6 +164,7 @@ fn question(text: &str) -> Vec<ChatMessage> {
     vec![ChatMessage {
         role: Role::User,
         text: text.into(),
+        ..Default::default()
     }]
 }
 
@@ -206,14 +207,17 @@ async fn streams_the_answer_piece_by_piece() {
         ChatMessage {
             role: Role::User,
             text: "Hi".into(),
+            ..Default::default()
         },
         ChatMessage {
             role: Role::Assistant,
             text: "Hello!".into(),
+            ..Default::default()
         },
         ChatMessage {
             role: Role::User,
             text: "Again".into(),
+            ..Default::default()
         },
     ];
     let (pieces, result) = stream(&server, &messages).await;
@@ -243,8 +247,46 @@ async fn streams_the_answer_piece_by_piece() {
 
 #[test]
 fn an_empty_system_prompt_is_left_out() {
-    let body = request_body("  ", &question("Hi"));
+    let body = request_body("  ", &question("Hi")).unwrap();
     assert!(body.get("systemInstruction").is_none());
+    assert!(body.get("generationConfig").is_none());
+}
+
+#[test]
+fn a_video_goes_before_the_question_at_low_resolution() {
+    let messages = [ChatMessage {
+        role: Role::User,
+        text: "Summarize".into(),
+        video_url: Some("https://www.youtube.com/watch?v=dQw4w9WgXcQ".into()),
+    }];
+    let body = request_body("", &messages).unwrap();
+    assert_eq!(
+        body["contents"][0]["parts"],
+        serde_json::json!([
+            {"fileData": {"fileUri": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}},
+            {"text": "Summarize"}
+        ])
+    );
+    assert_eq!(
+        body["generationConfig"]["mediaResolution"],
+        "MEDIA_RESOLUTION_LOW"
+    );
+}
+
+#[test]
+fn only_youtube_watch_links_are_sent_as_video() {
+    for url in [
+        "https://evil.example/watch?v=dQw4w9WgXcQ",
+        "https://www.youtube.com/watch?v=short",
+        "file:///C:/secret.mp4",
+    ] {
+        let messages = [ChatMessage {
+            role: Role::User,
+            text: "?".into(),
+            video_url: Some(url.into()),
+        }];
+        assert!(request_body("", &messages).is_err(), "{url}");
+    }
 }
 
 #[tokio::test]

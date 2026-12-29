@@ -5,7 +5,7 @@ import { lessonsRepo } from "@/data/lessons";
 import { lessonItemsRepo } from "@/data/lessonItems";
 import { settingsRepo } from "@/data/settings";
 import { watchPath } from "@/features/watch/paths";
-import { aiCommands } from "@/lib/aiCommands";
+import { aiCommands, type AskEvent } from "@/lib/aiCommands";
 import { createMemoryDb } from "@/test/memoryDb";
 import { renderApp } from "@/test/renderApp";
 
@@ -22,9 +22,18 @@ vi.mock(import("@/lib/youtube/iframeApi"), async (importOriginal) => ({
   createPlayer: vi.fn(async () => fakePlayer as unknown as YT.Player),
 }));
 
-async function openChat({ keySet = true } = {}) {
+const answering = (text: string) => (_request: unknown, onEvent: (e: AskEvent) => void) => {
+  onEvent({ kind: "text", text });
+  return Promise.resolve({
+    finishReason: "STOP",
+    inputTokens: null,
+    outputTokens: null,
+    cancelled: false,
+  });
+};
+
+async function openChat({ keySet = true, db = createMemoryDb() } = {}) {
   const user = userEvent.setup();
-  const db = createMemoryDb();
   const lesson = await lessonsRepo(db).create({ title: "Rust", description: "" });
   const items = lessonItemsRepo(db);
   const first = await items.add({
@@ -47,10 +56,10 @@ async function openChat({ keySet = true } = {}) {
   vi.mocked(aiCommands.keyStatus).mockResolvedValueOnce(
     keySet ? { set: true, last4: "abcd" } : { set: false, last4: null },
   );
-  renderApp(watchPath(lesson.id, first.id), db);
+  const view = renderApp(watchPath(lesson.id, first.id), db);
   await user.click(await screen.findByRole("button", { name: /Ask AI/ }));
   const chat = within(await screen.findByRole("region", { name: "Chat" }));
-  return { user, chat };
+  return { user, chat, db, view, lesson, first };
 }
 
 // The answers are shown with the editor's Markdown code; load it once up front (slow on CI)
@@ -101,10 +110,10 @@ describe("Chat on the watch page", () => {
 
     await user.click(chat.getByRole("radio", { name: "Whole lesson" }));
     await user.type(chat.getByRole("textbox", { name: "Question" }), "First");
-    await user.click(chat.getByRole("button", { name: /Ask/ }));
+    await user.click(chat.getByRole("button", { name: "Ask" }));
     await chat.findByText("Answer");
     await user.type(chat.getByRole("textbox", { name: "Question" }), "Second");
-    await user.click(chat.getByRole("button", { name: /Ask/ }));
+    await user.click(chat.getByRole("button", { name: "Ask" }));
 
     await waitFor(() => expect(aiCommands.ask).toHaveBeenCalledTimes(2));
     const [request] = vi.mocked(aiCommands.ask).mock.calls[1];
@@ -130,7 +139,7 @@ describe("Chat on the watch page", () => {
     await user.keyboard("{Enter}");
 
     expect(await chat.findByRole("alert")).toHaveTextContent("free daily limit");
-    expect(chat.getByText("Hello?")).toBeInTheDocument();
+    expect(chat.getByText("Hello?", { selector: "li" })).toBeInTheDocument();
     expect(chat.getByRole("textbox", { name: "Question" })).toBeEnabled();
   });
 
@@ -163,5 +172,87 @@ describe("Chat on the watch page", () => {
     expect(screen.getByRole("button", { name: /Ask AI/ })).toHaveAttribute("aria-pressed", "false");
     await user.click(screen.getByRole("button", { name: /Ask AI/ }));
     expect(chat.getByText("Kept answer")).toBeInTheDocument();
+  });
+
+  it("saves the chat: it is there again after reopening the video", async () => {
+    vi.mocked(aiCommands.ask).mockImplementationOnce(answering("Saved answer"));
+    const { user, chat, db, view } = await openChat();
+    await user.type(chat.getByRole("textbox", { name: "Question" }), "Remember me");
+    await user.keyboard("{Enter}");
+    await chat.findByText("Saved answer");
+    view.unmount();
+
+    // Same database, the video opened again
+    const user2 = userEvent.setup();
+    const lesson = (await lessonsRepo(db).list())[0];
+    const [first] = await lessonItemsRepo(db).listByLesson(lesson.id);
+    renderApp(watchPath(lesson.id, first.id), db);
+    await user2.click(await screen.findByRole("button", { name: /Ask AI/ }));
+    const again = within(await screen.findByRole("region", { name: "Chat" }));
+    expect(await again.findByText("Saved answer")).toBeInTheDocument();
+    expect(again.getByText("Remember me", { selector: "li" })).toBeInTheDocument();
+    // Without a key (the default fake), saved chats can still be read
+    expect(again.getByRole("link", { name: /Settings/ })).toBeInTheDocument();
+    expect(again.getByRole("combobox", { name: "Earlier chats" })).toHaveDisplayValue(
+      "Remember me",
+    );
+
+    // New chat starts empty; the earlier one can be picked again
+    await user2.click(again.getByRole("button", { name: /New chat/ }));
+    expect(again.queryByText("Saved answer")).toBeNull();
+    await user2.selectOptions(
+      again.getByRole("combobox", { name: "Earlier chats" }),
+      "Remember me",
+    );
+    expect(await again.findByText("Saved answer")).toBeInTheDocument();
+  });
+
+  it("adds an answer to the note under Questions", async () => {
+    vi.mocked(aiCommands.ask).mockImplementationOnce(answering("Ownership means one owner."));
+    const { user, chat } = await openChat();
+    await screen.findByRole("textbox", { name: "Note" });
+    await user.type(chat.getByRole("textbox", { name: "Question" }), "What is ownership?");
+    await user.keyboard("{Enter}");
+    await chat.findByText("Ownership means one owner.");
+
+    await user.click(chat.getByRole("button", { name: /Add to note/ }));
+    expect(screen.getByRole("textbox", { name: "Note" })).toHaveValue(
+      "Moves happen at [02:10].\n\n## Questions\n\n**Q: What is ownership?**\n\nOwnership means one owner.\n",
+    );
+  });
+
+  it("has quick actions; Explain this part uses the player's time", async () => {
+    vi.mocked(aiCommands.ask).mockImplementation(answering("ok"));
+    const { user, chat } = await openChat();
+
+    await user.click(chat.getByRole("button", { name: "Explain this part" }));
+    await waitFor(() => expect(aiCommands.ask).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(aiCommands.ask).mock.calls[0][0].messages.at(-1)?.text).toContain("[01:15]");
+    await chat.findByText("ok");
+
+    await user.click(chat.getByRole("button", { name: "Quiz me" }));
+    await waitFor(() => expect(aiCommands.ask).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(aiCommands.ask).mock.calls[1][0].messages.at(-1)?.text).toMatch(/^Quiz me/);
+    vi.mocked(aiCommands.ask).mockReset();
+  });
+
+  it("asks about the video by sending its YouTube link, only for that question", async () => {
+    vi.mocked(aiCommands.ask).mockImplementation(answering("It shows code."));
+    const { user, chat } = await openChat();
+
+    await user.click(chat.getByRole("button", { name: /Ask about the video/ }));
+    await waitFor(() => expect(aiCommands.ask).toHaveBeenCalledTimes(1));
+    const [request] = vi.mocked(aiCommands.ask).mock.calls[0];
+    expect(request.messages.at(-1)?.videoUrl).toBe("https://www.youtube.com/watch?v=aaaaaaaaaaa");
+    expect(request.system).toContain("watch it to answer");
+    expect(await chat.findByText("with the video")).toBeInTheDocument();
+    await chat.findByText("It shows code.");
+
+    await user.type(chat.getByRole("textbox", { name: "Question" }), "And then?");
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(aiCommands.ask).toHaveBeenCalledTimes(2));
+    const [next] = vi.mocked(aiCommands.ask).mock.calls[1];
+    expect(next.messages.every((m) => m.videoUrl === undefined)).toBe(true);
+    vi.mocked(aiCommands.ask).mockReset();
   });
 });

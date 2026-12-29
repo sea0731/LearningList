@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Data } from "@/app/DataProvider";
-import { lessonsRepo } from "@/data/lessons";
-import { lessonItemsRepo } from "@/data/lessonItems";
-import { settingsRepo } from "@/data/settings";
+import { createData } from "@/data/data";
 import { fetchVideoMeta } from "@/lib/youtube/meta";
 import { createMemoryDb } from "@/test/memoryDb";
 import { addVideo, moveId, noteTemplate, refreshMissingTitles } from "./videos";
@@ -13,7 +11,7 @@ let lessonId: string;
 
 beforeEach(async () => {
   const db = createMemoryDb();
-  data = { db, lessons: lessonsRepo(db), items: lessonItemsRepo(db), settings: settingsRepo(db) };
+  data = createData(db);
   lessonId = (await data.lessons.create({ title: "L" })).id;
 });
 

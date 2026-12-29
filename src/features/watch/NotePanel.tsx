@@ -11,7 +11,7 @@ const NoteEditor = lazy(() => import("./NoteEditor").then((m) => ({ default: m.N
 export function NotePanel({
   itemId,
   ...player
-}: { itemId: string } & Pick<NoteEditorProps, "getTime" | "onSeek">) {
+}: { itemId: string } & Pick<NoteEditorProps, "getTime" | "onSeek" | "noteRef">) {
   const { items } = useData();
   const note = useAsync(async () => {
     await savesDone(itemId);

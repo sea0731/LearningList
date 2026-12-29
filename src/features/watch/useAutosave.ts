@@ -66,5 +66,8 @@ export function useAutosave(
     };
   }, [flush]);
 
-  return { text, setText, status, flush };
+  /** The text right now, including changes not rendered yet. */
+  const getText = useCallback(() => latest.current, []);
+
+  return { text, setText, getText, status, flush };
 }

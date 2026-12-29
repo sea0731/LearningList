@@ -18,6 +18,8 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { cn } from "@/lib/utils";
 import { youtubeWatchUrl } from "@/lib/youtube/videoId";
 import { ChatPanel } from "@/features/chat/ChatPanel";
+import type { NoteHandle } from "./NoteEditor";
+import { questionBlock } from "./noteQuestions";
 import { NotePanel } from "./NotePanel";
 import { watchPath } from "./paths";
 import { neighbours, parseSplit } from "./split";
@@ -86,6 +88,12 @@ function WatchLayout({
   const [split, setSplit] = useState(initialSplit);
   const [dragging, setDragging] = useState(false);
   const playerRef = useRef<YT.Player | null>(null);
+  const noteRef = useRef<NoteHandle>(null);
+  const addToNote = useCallback((question: string, answer: string) => {
+    if (!noteRef.current) return false;
+    noteRef.current.addQuestion(questionBlock(question, answer));
+    return true;
+  }, []);
   const getTime = useCallback(() => playerRef.current?.getCurrentTime?.() ?? 0, []);
   const seek = useCallback((seconds: number) => {
     const player = playerRef.current;
@@ -197,7 +205,13 @@ function WatchLayout({
           aria-label="Note"
           className={cn("min-w-0 flex-1", chatOpen && !chatBeside && "hidden")}
         >
-          <NotePanel key={item.id} itemId={item.id} getTime={getTime} onSeek={seek} />
+          <NotePanel
+            key={item.id}
+            itemId={item.id}
+            getTime={getTime}
+            onSeek={seek}
+            noteRef={noteRef}
+          />
         </section>
 
         {chatUsed && (
@@ -216,6 +230,7 @@ function WatchLayout({
               getTime={getTime}
               onSeek={seek}
               onClose={() => setChatOpen(false)}
+              onAddToNote={addToNote}
             />
           </section>
         )}

@@ -129,3 +129,11 @@ LEARNINGLIST_SELFTEST_OUT=report.json src-tauri/target/release/learninglist.exe 
   the video; it only reads titles and notes.
 - Answers are Markdown, shown with the note editor's preview code and the same plugins:
   `rehype-sanitize` first, then timestamps become links that jump the video.
+- Chats are saved per video (`chat_threads`, `chat_messages`; `src/data/chats.ts`); the most
+  recent one opens again with the video. Failed answers aren't saved; a stopped answer keeps
+  what arrived.
+- **Add to note** goes through the open editor (`NoteHandle.addQuestion`), so it's saved like
+  typing and never overwritten by the editor's own autosave.
+- **Ask about the video** sends the video's YouTube link as a `fileData` part (only for that
+  question, at low media resolution). Rust only accepts `https://www.youtube.com/watch?v=<id>`.
+  Gemini's free tier allows about 8 hours of YouTube video a day, so it's never the default.

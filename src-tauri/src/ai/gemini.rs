@@ -96,17 +96,34 @@ pub async fn list_models(
 }
 
 /// Who wrote a message in the chat. Gemini calls the assistant `model`.
-#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum Role {
+    #[default]
     User,
     Assistant,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ChatMessage {
     pub role: Role,
     pub text: String,
+    /// A public YouTube video Gemini should watch for this message
+    /// (`https://www.youtube.com/watch?v=…`). Uses a lot of the free quota.
+    #[serde(default)]
+    pub video_url: Option<String>,
+}
+
+/// Only YouTube watch links go to Gemini as video, nothing else from the page.
+fn is_youtube_watch_url(url: &str) -> bool {
+    url.strip_prefix("https://www.youtube.com/watch?v=")
+        .is_some_and(|id| {
+            id.len() == 11
+                && id
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        })
 }
 
 /// How an answer ended.
@@ -129,21 +146,35 @@ const BLOCKED: &[&str] = &[
     "IMAGE_SAFETY",
 ];
 
-fn request_body(system: &str, messages: &[ChatMessage]) -> Value {
-    let contents: Vec<Value> = messages
-        .iter()
-        .map(|m| {
-            serde_json::json!({
-                "role": match m.role { Role::User => "user", Role::Assistant => "model" },
-                "parts": [{ "text": m.text }],
-            })
-        })
-        .collect();
+fn request_body(system: &str, messages: &[ChatMessage]) -> Result<Value, AiError> {
+    let mut with_video = false;
+    let mut contents = Vec::with_capacity(messages.len());
+    for m in messages {
+        let mut parts = Vec::new();
+        if let Some(url) = &m.video_url {
+            if !is_youtube_watch_url(url) {
+                return Err(AiError::Other {
+                    message: format!("not a YouTube video link: {url}"),
+                });
+            }
+            with_video = true;
+            parts.push(serde_json::json!({ "fileData": { "fileUri": url } }));
+        }
+        parts.push(serde_json::json!({ "text": m.text }));
+        contents.push(serde_json::json!({
+            "role": match m.role { Role::User => "user", Role::Assistant => "model" },
+            "parts": parts,
+        }));
+    }
     let mut body = serde_json::json!({ "contents": contents });
     if !system.trim().is_empty() {
         body["systemInstruction"] = serde_json::json!({ "parts": [{ "text": system }] });
     }
-    body
+    if with_video {
+        // About a third of the tokens per second of video; enough to follow a lesson
+        body["generationConfig"] = serde_json::json!({ "mediaResolution": "MEDIA_RESOLUTION_LOW" });
+    }
+    Ok(body)
 }
 
 /// Streams one answer. Each piece of text is passed to `on_text` as it arrives.
@@ -165,7 +196,7 @@ pub async fn stream_answer(
         ))
         .query(&[("alt", "sse")])
         .header("x-goog-api-key", key)
-        .json(&request_body(system, messages))
+        .json(&request_body(system, messages)?)
         .send()
         .await
         .map_err(AiError::from_request)?;

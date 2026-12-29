@@ -1,30 +1,14 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createData, type Data } from "@/data/data";
 import type { Db } from "@/data/db";
-import { lessonsRepo } from "@/data/lessons";
-import { lessonItemsRepo } from "@/data/lessonItems";
-import { settingsRepo } from "@/data/settings";
 
-/** Everything pages need to read and write data. */
-export interface Data {
-  db: Db;
-  lessons: ReturnType<typeof lessonsRepo>;
-  items: ReturnType<typeof lessonItemsRepo>;
-  settings: ReturnType<typeof settingsRepo>;
-}
+export type { Data } from "@/data/data";
 
 const DataContext = createContext<Data | null>(null);
 
 /** Gives the pages below it the repositories for `db` (the app's database, or a test one). */
 export function DataProvider({ db, children }: { db: Db; children: ReactNode }) {
-  const data = useMemo<Data>(
-    () => ({
-      db,
-      lessons: lessonsRepo(db),
-      items: lessonItemsRepo(db),
-      settings: settingsRepo(db),
-    }),
-    [db],
-  );
+  const data = useMemo(() => createData(db), [db]);
   return <DataContext.Provider value={data}>{children}</DataContext.Provider>;
 }
 

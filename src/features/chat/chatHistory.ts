@@ -7,6 +7,8 @@ export interface ChatEntry {
   /** Why the answer failed or stopped early */
   error?: string;
   note?: string;
+  /** The question was asked with the YouTube video attached */
+  withVideo?: boolean;
 }
 
 /** The chat so far, as Gemini should see it: only questions that got (some) answer. */

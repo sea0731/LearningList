@@ -83,6 +83,20 @@ describe("buildSystemPrompt", () => {
   });
 });
 
+describe("buildSystemPrompt with the video", () => {
+  it("tells the AI it can watch the video", () => {
+    const prompt = buildSystemPrompt({
+      scope: "video",
+      lesson,
+      items,
+      currentId: "a",
+      withVideo: true,
+    });
+    expect(prompt).toContain("watch it to answer");
+    expect(prompt).not.toContain("can't watch the video");
+  });
+});
+
 describe("cut", () => {
   it("leaves short text alone and marks cut text", () => {
     expect(cut("short", 10)).toBe("short");
