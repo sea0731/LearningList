@@ -282,7 +282,7 @@ CI green → merge PR to `main` → tick the box here.
 - [x] 🤖 Changed on HackMD meanwhile → show both versions: **Keep mine / Take HackMD's**
 - [x] 🤖 Offline or token revoked → a clear message; the text is kept locally and sent later
 - [x] 🤖 Tests: normal save, conflict, offline, token revoked
-- [ ] 👤 Release `v0.3.0`
+- [x] 👤 Release `v0.3.0`
 - ✅ Edit in the app → shows on HackMD; edit on HackMD, reopen the video → the app shows it
 
 ## Phase 7 — YouTube account (optional)
