@@ -351,13 +351,13 @@ dates; for notes only the last change is known).
 - ✅ The days you studied this week are colored; clicking today lists the videos you watched
 
 ### [ ] Step 25 — Plan study days
-- [ ] 🤖 Migration: `study_plans` — a day, a lesson, the videos planned (or "the next N videos"),
+- [x] 🤖 Migration: `study_plans` — a day, a lesson, the videos planned (or "the next N videos"),
   an optional note, an optional time goal in minutes
-- [ ] 🤖 Click a future day (or today) → **Plan**: pick a lesson and its videos; plans show on
+- [x] 🤖 Click a future day (or today) → **Plan**: pick a lesson and its videos; plans show on
   the calendar in the lesson's color
-- [ ] 🤖 A plan counts as done when its videos are done (any day up to then); past plans not done
+- [x] 🤖 A plan counts as done when its videos are done (any day up to then); past plans not done
   are shown as missed, with **Move to today**
-- [ ] 🤖 **Today** at the top of the Lessons page: today's planned videos with progress; click to
+- [x] 🤖 **Today** at the top of the Lessons page: today's planned videos with progress; click to
   continue
 - ✅ Plan two videos for tomorrow → they show on the calendar; finish them → the plan is done
 

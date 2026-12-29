@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ChevronLeftIcon, ChevronRightIcon, FlameIcon } from "lucide-react";
 import { useData } from "@/app/DataProvider";
 import { Button } from "@/components/ui/button";
 import type { DayActivity } from "@/data/studyLog";
+import { planStatus, type StudyPlan } from "@/data/studyPlans";
 import { localDay } from "@/data/studyLog";
 import { watchPath } from "@/features/watch/paths";
 import { useAsync } from "@/lib/useAsync";
@@ -22,6 +23,9 @@ import {
   weekStart,
   type Month,
 } from "./calendarMath";
+import { DayPlans } from "./DayPlans";
+import { lessonColor } from "./lessonColor";
+import { PlanDialog } from "./PlanDialog";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -46,11 +50,12 @@ const monthName = ({ year, month }: Month) =>
 
 /** Calendar of what was studied: a month of colored days, and what was done on the picked day. */
 export function CalendarPage() {
-  const { studyLog } = useData();
+  const { studyLog, plans } = useData();
   const [params, setParams] = useSearchParams();
   const today = localDay();
   const picked = /^\d{4}-\d{2}-\d{2}$/.test(params.get("day") ?? "") ? params.get("day")! : today;
   const [shown, setShown] = useState<Month>(() => monthOf(picked));
+  const [planning, setPlanning] = useState(false);
 
   const weeks = monthGrid(shown);
   const gridFrom = weeks[0][0].day;
@@ -67,8 +72,23 @@ export function CalendarPage() {
   );
   const { data: studyDays } = useAsync(() => studyLog.studyDays(today), [studyLog, today]);
   const { data: activity } = useAsync(() => studyLog.onDay(picked), [studyLog, picked]);
+  const { data: gridPlans, reload: reloadPlans } = useAsync(
+    () => plans.between(gridFrom, gridTo),
+    [plans, gridFrom, gridTo],
+  );
+  // The picked day can be outside the grid (another month is shown)
+  const { data: pickedPlans, reload: reloadPicked } = useAsync(
+    () => plans.between(picked, picked),
+    [plans, picked],
+  );
+  const plansChanged = () => {
+    reloadPlans();
+    reloadPicked();
+  };
 
   const byDay = new Map((dayTotals ?? []).map((t) => [t.day, t]));
+  const plansByDay = new Map<string, StudyPlan[]>();
+  for (const p of gridPlans ?? []) plansByDay.set(p.day, [...(plansByDay.get(p.day) ?? []), p]);
   const { from, to } = monthRange(shown);
   const month = sumTotals((dayTotals ?? []).filter((t) => t.day >= from && t.day <= to));
   const week = sumTotals(weekTotals ?? []);
@@ -134,7 +154,14 @@ export function CalendarPage() {
             const total = byDay.get(day);
             const level = studyLevel(total);
             const time = total ? formatStudyTime(total.watchedSeconds) : "";
-            const summary = time || (level > 0 ? "studied" : "");
+            const dayPlans = plansByDay.get(day) ?? [];
+            const summary = [
+              time || (level > 0 ? "studied" : ""),
+              dayPlans.length > 0 &&
+                `${dayPlans.length} ${dayPlans.length === 1 ? "plan" : "plans"}`,
+            ]
+              .filter(Boolean)
+              .join(", ");
             return (
               <button
                 key={day}
@@ -153,6 +180,20 @@ export function CalendarPage() {
                 )}
               >
                 {parseDay(day).getDate()}
+                {dayPlans.length > 0 && (
+                  <span className="flex gap-0.5" aria-hidden>
+                    {dayPlans.slice(0, 4).map((p) => (
+                      <span
+                        key={p.id}
+                        className={cn(
+                          "size-1.5 rounded-full",
+                          lessonColor(p.lessonId).dot,
+                          planStatus(p, today) === "missed" && "ring-1 ring-red-500",
+                        )}
+                      />
+                    ))}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -160,7 +201,24 @@ export function CalendarPage() {
         <Legend />
       </section>
 
-      <DayDetails day={picked} isToday={picked === today} activity={activity} />
+      <DayDetails day={picked} isToday={picked === today} activity={activity}>
+        <DayPlans
+          day={picked}
+          today={today}
+          plans={pickedPlans ?? []}
+          onPlan={() => setPlanning(true)}
+          onChanged={plansChanged}
+        />
+      </DayDetails>
+      <PlanDialog
+        day={planning ? picked : null}
+        dayName={longDate(picked)}
+        onClose={() => setPlanning(false)}
+        onSaved={() => {
+          setPlanning(false);
+          plansChanged();
+        }}
+      />
     </div>
   );
 }
@@ -204,10 +262,12 @@ function DayDetails({
   day,
   isToday,
   activity,
+  children,
 }: {
   day: string;
   isToday: boolean;
   activity: DayActivity[] | undefined;
+  children: ReactNode;
 }) {
   const lessons: { lessonId: string; title: string; videos: DayActivity[] }[] = [];
   for (const a of activity ?? []) {
@@ -224,6 +284,8 @@ function DayDetails({
           <span className="text-muted-foreground ml-2 text-sm font-normal">{longDate(day)}</span>
         )}
       </h2>
+      {children}
+      <h3 className="text-sm font-medium">Studied</h3>
       {activity && lessons.length === 0 && (
         <p className="text-muted-foreground text-sm">
           {isToday ? "Nothing studied yet today." : "Nothing studied on this day."}
@@ -231,7 +293,7 @@ function DayDetails({
       )}
       {lessons.map((lesson) => (
         <div key={lesson.lessonId} className="flex flex-col gap-1">
-          <h3 className="text-sm font-medium">{lesson.title}</h3>
+          <h4 className="text-muted-foreground text-sm">{lesson.title}</h4>
           <ul className="flex flex-col gap-1" aria-label={lesson.title}>
             {lesson.videos.map((v) => (
               <li key={v.itemId}>

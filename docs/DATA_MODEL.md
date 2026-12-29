@@ -10,6 +10,7 @@ lessons 1 ──< lesson_items 1 ──< chat_threads 1 ──< chat_messages
    └──────────────< ──────────────────┘   (a thread without lesson_item_id = whole-lesson chat)
 
 lesson_items 1 ──< study_log (one row per video per day)
+lessons 1 ──< study_plans 1 ──< study_plan_items >── 1 lesson_items
 
 settings (key → value)
 ```
@@ -88,6 +89,16 @@ Every counter is added with one `INSERT … ON CONFLICT DO UPDATE`. The migratio
 `questions` from earlier chats; on first start the app also logs each filled-in note on the day
 it was last changed (setting `studyLogNotesFilled`, `src/features/calendar/fillStudyLog.ts`).
 
+### `study_plans`, `study_plan_items` — planned study days (migration 0007)
+A plan is a local `day`, a lesson (`lesson_id`, cascade), an optional `note` and an optional
+goal in `minutes`. `study_plan_items` holds its videos (`plan_id`, `lesson_item_id`, both cascade)
+with their `position` in the plan. Both are written by `src/data/studyPlans.ts`; the videos in
+one statement from a JSON list, keeping only videos of the plan's lesson.
+
+A plan's state isn't stored: it is **done** when all its videos are done on or before its day
+(by `done_at`; a video done before the study log has no date and counts), **missed** when its day
+has passed, else **planned** (`planStatus`).
+
 ### `settings`
 Small values such as the backup folder. **Secrets never go here** (they're in Windows Credential
 Manager). Keys are listed in `SettingKey` in `src/data/settings.ts`.
@@ -98,7 +109,7 @@ Manager). Keys are listed in `SettingKey` in `src/data/settings.ts`.
 |---|---|
 | `src/data/db.ts` | `Db` interface (`execute`, `select`, `$1` parameters), `newId`, `now` |
 | `src/data/tauriDb.ts` | `Db` on top of `@tauri-apps/plugin-sql` |
-| `src/data/lessons.ts`, `lessonItems.ts`, `settings.ts`, `studyLog.ts`, … | Repositories, one per table |
+| `src/data/lessons.ts`, `lessonItems.ts`, `settings.ts`, `studyLog.ts`, `studyPlans.ts`, … | Repositories, one per table |
 | `src/app/DataProvider.tsx` | Gives pages the repositories: `const { lessons } = useData()` |
 | `src/test/memoryDb.ts` | In-memory SQLite (Node's `node:sqlite`) with the real migrations, for tests |
 
