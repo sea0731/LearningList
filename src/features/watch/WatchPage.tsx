@@ -1,0 +1,165 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon } from "lucide-react";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { toast } from "sonner";
+import { useData } from "@/app/DataProvider";
+import { Button } from "@/components/ui/button";
+import type { Lesson } from "@/data/lessons";
+import type { LessonItem } from "@/data/lessonItems";
+import { useAsync } from "@/lib/useAsync";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+import { cn } from "@/lib/utils";
+import { youtubeWatchUrl } from "@/lib/youtube/videoId";
+import { NotePanel } from "./NotePanel";
+import { watchPath } from "./paths";
+import { neighbours, parseSplit } from "./split";
+import { SplitDivider } from "./SplitDivider";
+import { YouTubePlayer } from "./YouTubePlayer";
+
+/** Wide enough for video and note side by side; narrower: video on top, note below. */
+const WIDE_QUERY = "(min-width: 900px)";
+
+/** The main screen: the video on the left, its note on the right. */
+export function WatchPage() {
+  const { lessonId = "", itemId = "" } = useParams();
+  const { lessons, items, settings } = useData();
+  const page = useAsync(async () => {
+    const [lesson, list, split] = await Promise.all([
+      lessons.get(lessonId),
+      items.listByLesson(lessonId),
+      settings.get("watchSplit"),
+    ]);
+    return { lesson, list, split: parseSplit(split) };
+  }, [lessons, items, settings, lessonId]);
+
+  useEffect(() => {
+    void lessons.markOpened(lessonId).catch(() => {});
+  }, [lessons, lessonId]);
+
+  if (!page.data) return null;
+  const { lesson, list, split } = page.data;
+  const item = list.find((i) => i.id === itemId);
+
+  if (!lesson || !item) {
+    return (
+      <div className="p-6">
+        <p>This video isn't in the lesson (any more).</p>
+        <Link to={lesson ? `/lessons/${lesson.id}` : "/lessons"} className="underline">
+          {lesson ? `Back to ${lesson.title}` : "Back to lessons"}
+        </Link>
+      </div>
+    );
+  }
+
+  return <WatchLayout lesson={lesson} list={list} item={item} initialSplit={split} />;
+}
+
+function WatchLayout({
+  lesson,
+  list,
+  item,
+  initialSplit,
+}: {
+  lesson: Lesson;
+  list: LessonItem[];
+  item: LessonItem;
+  initialSplit: number;
+}) {
+  const navigate = useNavigate();
+  const { settings } = useData();
+  const wide = useMediaQuery(WIDE_QUERY);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [split, setSplit] = useState(initialSplit);
+  const [dragging, setDragging] = useState(false);
+  const { index, previous, next } = neighbours(list, item.id);
+
+  function saveSplit(value: number) {
+    settings
+      .set("watchSplit", String(Math.round(value * 1000) / 1000))
+      .catch((e: unknown) => toast.error(`Couldn't save the layout: ${String(e)}`));
+  }
+
+  const go = (to: LessonItem) => void navigate(watchPath(lesson.id, to.id));
+
+  return (
+    <div className="flex h-full flex-col">
+      <header className="flex items-center gap-3 border-b px-4 py-2">
+        <Link
+          to={`/lessons/${lesson.id}`}
+          className="text-muted-foreground hover:text-foreground flex max-w-56 shrink-0 items-center gap-1 text-sm"
+        >
+          <ArrowLeftIcon className="size-4 shrink-0" />
+          <span className="truncate">{lesson.title}</span>
+        </Link>
+        <h1 className="min-w-0 flex-1 truncate text-center font-medium" title={item.videoTitle}>
+          {item.videoTitle}
+        </h1>
+        <span className="text-muted-foreground shrink-0 text-sm tabular-nums">
+          {index + 1} / {list.length}
+        </span>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!previous}
+          onClick={() => previous && go(previous)}
+        >
+          <ChevronLeftIcon /> Previous
+        </Button>
+        <Button variant="outline" size="sm" disabled={!next} onClick={() => next && go(next)}>
+          Next <ChevronRightIcon />
+        </Button>
+      </header>
+
+      {/* Video first in both layouts (left when wide, on top when narrow), so the player isn't
+          re-created when the window gets narrower or wider. */}
+      <div
+        ref={containerRef}
+        data-layout={wide ? "wide" : "narrow"}
+        className={cn("flex min-h-0 flex-1", wide ? "flex-row" : "flex-col overflow-auto")}
+      >
+        <section
+          aria-label="Video"
+          className={cn(
+            "flex min-w-0 shrink-0 flex-col",
+            wide && "overflow-auto",
+            // The iframe would swallow the pointer while the divider is dragged
+            dragging && "pointer-events-none select-none",
+          )}
+          style={wide ? { width: `${split * 100}%` } : undefined}
+        >
+          <YouTubePlayer videoId={item.youtubeVideoId} className="aspect-video w-full" />
+          <div className="flex items-start gap-2 p-3">
+            <div className="min-w-0 flex-1">
+              <div className="font-medium">{item.videoTitle}</div>
+              <div className="text-muted-foreground text-sm">{item.channel}</div>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => void openUrl(youtubeWatchUrl(item.youtubeVideoId))}
+            >
+              <ExternalLinkIcon /> YouTube
+            </Button>
+          </div>
+        </section>
+
+        {wide && (
+          <div className="flex">
+            <SplitDivider
+              containerRef={containerRef}
+              value={split}
+              onChange={setSplit}
+              onCommit={saveSplit}
+              onDragging={setDragging}
+            />
+          </div>
+        )}
+
+        <section aria-label="Note" className={cn("min-w-0 flex-1", wide && "overflow-auto")}>
+          <NotePanel key={item.id} item={item} />
+        </section>
+      </div>
+    </div>
+  );
+}

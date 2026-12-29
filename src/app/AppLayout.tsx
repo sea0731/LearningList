@@ -1,9 +1,10 @@
 import { useEffect } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router";
+import { NavLink, Outlet, useMatches, useNavigate } from "react-router";
 import { BookOpenIcon, BugIcon, SearchIcon, SettingsIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { useData } from "@/app/DataProvider";
+import type { RouteHandle } from "@/app/routes";
 import { autoBackupIfDue } from "@/features/settings/backup";
 import { isSelfTestMode } from "@/lib/selfTest";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ const navItem = ({ isActive }: { isActive: boolean }) =>
 export function AppLayout() {
   const navigate = useNavigate();
   const data = useData();
+  const fullWidth = useMatches().some((m) => (m.handle as RouteHandle | undefined)?.fullWidth);
 
   // Self-test mode (see src/lib/selfTest.ts): go straight to the YouTube test.
   useEffect(() => {
@@ -39,30 +41,32 @@ export function AppLayout() {
 
   return (
     <div className="bg-background text-foreground flex h-screen">
-      <nav
-        aria-label="Main"
-        className="bg-sidebar border-sidebar-border flex w-52 shrink-0 flex-col gap-1 border-r p-3"
-      >
-        <div className="px-3 pt-1 pb-4 text-lg font-semibold">LearningList</div>
-        <NavLink to="/lessons" className={navItem}>
-          <BookOpenIcon className="size-4" /> Lessons
-        </NavLink>
-        <span
-          className="text-sidebar-foreground/40 flex cursor-default items-center gap-2 px-3 py-2 text-sm"
-          title="Search comes in Phase 8"
+      {!fullWidth && (
+        <nav
+          aria-label="Main"
+          className="bg-sidebar border-sidebar-border flex w-52 shrink-0 flex-col gap-1 border-r p-3"
         >
-          <SearchIcon className="size-4" /> Search
-          <span className="ml-auto text-xs">Soon</span>
-        </span>
-        <NavLink to="/settings" className={navItem}>
-          <SettingsIcon className="size-4" /> Settings
-        </NavLink>
-        {import.meta.env.DEV && (
-          <NavLink to="/debug/youtube" className={cn(navItem({ isActive: false }), "mt-auto")}>
-            <BugIcon className="size-4" /> Player test
+          <div className="px-3 pt-1 pb-4 text-lg font-semibold">LearningList</div>
+          <NavLink to="/lessons" className={navItem}>
+            <BookOpenIcon className="size-4" /> Lessons
           </NavLink>
-        )}
-      </nav>
+          <span
+            className="text-sidebar-foreground/40 flex cursor-default items-center gap-2 px-3 py-2 text-sm"
+            title="Search comes in Phase 8"
+          >
+            <SearchIcon className="size-4" /> Search
+            <span className="ml-auto text-xs">Soon</span>
+          </span>
+          <NavLink to="/settings" className={navItem}>
+            <SettingsIcon className="size-4" /> Settings
+          </NavLink>
+          {import.meta.env.DEV && (
+            <NavLink to="/debug/youtube" className={cn(navItem({ isActive: false }), "mt-auto")}>
+              <BugIcon className="size-4" /> Player test
+            </NavLink>
+          )}
+        </nav>
+      )}
       <main className="min-w-0 flex-1 overflow-auto">
         <Outlet />
       </main>

@@ -22,6 +22,7 @@ import {
   MoreVerticalIcon,
   Trash2Icon,
 } from "lucide-react";
+import { Link } from "react-router";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +34,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { LessonItem } from "@/data/lessonItems";
 import { cn } from "@/lib/utils";
+import { watchPath } from "@/features/watch/paths";
 import { youtubeThumbnailUrl, youtubeWatchUrl } from "@/lib/youtube/videoId";
 
 interface Props {
@@ -118,18 +120,23 @@ function VideoRow({
         <GripVerticalIcon className="size-4" />
       </button>
       <span className="text-muted-foreground w-6 text-right text-sm tabular-nums">{index + 1}</span>
-      <img
-        src={youtubeThumbnailUrl(item.youtubeVideoId)}
-        alt=""
-        className="aspect-video w-32 shrink-0 rounded bg-black object-cover"
-        loading="lazy"
-      />
-      <div className="min-w-0 flex-1">
-        <div className="line-clamp-2 font-medium">{item.videoTitle}</div>
-        <div className="text-muted-foreground truncate text-sm">
-          {item.metaFetched ? item.channel : "Title not fetched yet (offline?)"}
+      <Link
+        to={watchPath(item.lessonId, item.id)}
+        className="group focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded outline-none focus-visible:ring-2"
+      >
+        <img
+          src={youtubeThumbnailUrl(item.youtubeVideoId)}
+          alt=""
+          className="aspect-video w-32 shrink-0 rounded bg-black object-cover"
+          loading="lazy"
+        />
+        <div className="min-w-0 flex-1">
+          <div className="line-clamp-2 font-medium group-hover:underline">{item.videoTitle}</div>
+          <div className="text-muted-foreground truncate text-sm">
+            {item.metaFetched ? item.channel : "Title not fetched yet (offline?)"}
+          </div>
         </div>
-      </div>
+      </Link>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon-sm" aria-label={`Options for ${item.videoTitle}`}>

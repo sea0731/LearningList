@@ -1,7 +1,11 @@
 import type { Db } from "./db";
 
 /** Keys of the small app settings stored in the database. Secrets never go here. */
-export type SettingKey = "backupFolder" | "lastAutoBackupAt";
+export type SettingKey =
+  | "backupFolder"
+  | "lastAutoBackupAt"
+  /** Share of the watch page's width for the video, e.g. "0.5". */
+  | "watchSplit";
 
 export function settingsRepo(db: Db) {
   return {
