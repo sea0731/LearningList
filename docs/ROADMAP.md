@@ -173,9 +173,11 @@ CI green → merge PR to `main` → tick the box here.
 **Rules**
 - A timestamp is written as `[mm:ss]` or `[h:mm:ss]` in the Markdown, so it's still readable in
   HackMD.
-- [ ] 🤖 **Insert time** button and `Ctrl+Shift+T`: writes the player's current time at the cursor
-- [ ] 🤖 In the preview, a timestamp is a link: click → the video jumps there
-- [ ] 🤖 Unit tests: reading and writing times, over one hour, invalid text left alone
+- [x] 🤖 **Insert time** button (clock in the editor's toolbar) and `Ctrl+Shift+T`: writes the
+  player's current time at the cursor
+- [x] 🤖 In the preview, a timestamp is a link: click → the video jumps there and plays (not inside
+  code); web links open in the browser; HTML in notes is sanitized (`rehype-sanitize`)
+- [x] 🤖 Unit tests: reading and writing times, over one hour, invalid text left alone
 - [ ] 👤 Use the app for a week of real learning before Phase 5
 - ✅ Insert a time, click it later → the video jumps to that moment
 
