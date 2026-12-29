@@ -362,10 +362,10 @@ dates; for notes only the last change is known).
 - ✅ Plan two videos for tomorrow → they show on the calendar; finish them → the plan is done
 
 ### [ ] Step 26 — Schedule a whole lesson
-- [ ] 🤖 **Plan this lesson** (lesson page): start date, study days of the week, videos per day
+- [x] 🤖 **Plan this lesson** (lesson page): start date, study days of the week, videos per day
   → spreads the videos that aren't done over the days; preview before saving
-- [ ] 🤖 Behind schedule → **Re-plan** moves what's left from the next study day on
-- [ ] 🤖 Lesson cards show the planned finish date and "on track" / "2 days behind"
+- [x] 🤖 Behind schedule → **Re-plan** moves what's left from the next study day on
+- [x] 🤖 Lesson cards show the planned finish date and "on track" / "2 days behind"
 - [ ] 👤 Release `v0.6.0`
 - ✅ Plan a 10-video lesson, 2 per day on weekdays → it ends 5 study days later; skip a day →
   "1 day behind", Re-plan → the end moves

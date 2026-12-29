@@ -23,6 +23,8 @@ export interface StudyPlan {
   minutes: number | null;
   /** In the order they were planned */
   videos: PlannedVideo[];
+  /** Made by the lesson's schedule (re-planning replaces it unless done). */
+  fromSchedule: boolean;
   createdAt: string;
 }
 
@@ -32,6 +34,7 @@ export interface NewPlan {
   itemIds: string[];
   note?: string;
   minutes?: number | null;
+  fromSchedule?: boolean;
 }
 
 export type PlanStatus = "done" | "missed" | "planned";
@@ -59,6 +62,7 @@ interface PlanRow {
   lesson_title: string;
   note: string;
   minutes: number | null;
+  from_schedule: number;
   created_at: string;
 }
 
@@ -76,7 +80,7 @@ export function studyPlansRepo(db: Db) {
   /** The plans chosen by `where` (on `p`), with their videos. */
   async function load(where: string, params: unknown[]): Promise<StudyPlan[]> {
     const plans = await db.select<PlanRow>(
-      `SELECT p.id, p.day, p.lesson_id, l.title AS lesson_title, p.note, p.minutes, p.created_at
+      `SELECT p.id, p.day, p.lesson_id, l.title AS lesson_title, p.note, p.minutes, p.from_schedule, p.created_at
        FROM study_plans p JOIN lessons l ON l.id = p.lesson_id
        WHERE ${where}
        ORDER BY p.day, p.created_at`,
@@ -98,6 +102,7 @@ export function studyPlansRepo(db: Db) {
       lessonTitle: p.lesson_title,
       note: p.note,
       minutes: p.minutes === null ? null : Number(p.minutes),
+      fromSchedule: Number(p.from_schedule) === 1,
       createdAt: p.created_at,
       videos: videos
         .filter((v) => v.plan_id === p.id)
@@ -120,6 +125,9 @@ export function studyPlansRepo(db: Db) {
     /** Plans from `from` to `to` (both included), by day. */
     between: (from: string, to: string) => load("p.day BETWEEN $1 AND $2", [from, to]),
 
+    /** All plans made by lesson schedules, by day. */
+    fromSchedules: () => load("p.from_schedule = 1", []),
+
     /** Plans of a lesson, by day. */
     ofLesson: (lessonId: string) => load("p.lesson_id = $1", [lessonId]),
 
@@ -132,9 +140,18 @@ export function studyPlansRepo(db: Db) {
       const id = newId();
       const at = now();
       await db.execute(
-        `INSERT INTO study_plans (id, day, lesson_id, note, minutes, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $6)`,
-        [id, input.day, input.lessonId, input.note?.trim() ?? "", minutes, at],
+        `INSERT INTO study_plans
+           (id, day, lesson_id, note, minutes, from_schedule, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $7)`,
+        [
+          id,
+          input.day,
+          input.lessonId,
+          input.note?.trim() ?? "",
+          minutes,
+          input.fromSchedule ? 1 : 0,
+          at,
+        ],
       );
       // Only videos of the plan's lesson; one statement for all of them
       await db.execute(
@@ -160,6 +177,14 @@ export function studyPlansRepo(db: Db) {
 
     async remove(id: string): Promise<void> {
       await db.execute("DELETE FROM study_plans WHERE id = $1", [id]);
+    },
+
+    /** Deletes several plans in one statement. */
+    async removeMany(ids: string[]): Promise<void> {
+      if (ids.length === 0) return;
+      await db.execute("DELETE FROM study_plans WHERE id IN (SELECT value FROM json_each($1))", [
+        JSON.stringify(ids),
+      ]);
     },
   };
 }

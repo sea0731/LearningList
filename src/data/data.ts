@@ -2,6 +2,7 @@ import { chatsRepo } from "./chats";
 import type { Db } from "./db";
 import { lessonsRepo } from "./lessons";
 import { lessonItemsRepo } from "./lessonItems";
+import { lessonSchedulesRepo } from "./lessonSchedules";
 import { searchRepo } from "./search";
 import { settingsRepo } from "./settings";
 import { studyLogRepo } from "./studyLog";
@@ -17,6 +18,7 @@ export interface Data {
   chats: ReturnType<typeof chatsRepo>;
   studyLog: ReturnType<typeof studyLogRepo>;
   plans: ReturnType<typeof studyPlansRepo>;
+  schedules: ReturnType<typeof lessonSchedulesRepo>;
 }
 
 /** The repositories for `db` (the app's database, or a test one). */
@@ -30,5 +32,6 @@ export function createData(db: Db): Data {
     chats: chatsRepo(db),
     studyLog: studyLogRepo(db),
     plans: studyPlansRepo(db),
+    schedules: lessonSchedulesRepo(db),
   };
 }
