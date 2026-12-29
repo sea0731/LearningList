@@ -333,6 +333,4 @@ CI green → merge PR to `main` → tick the box here.
 - [ ] Paste a transcript per video, for better answers
 - [ ] Claude as a second, paid AI provider (Anthropic API key; better answers, about $1–2 per 100
   questions) if Gemini's free tier isn't enough
-- [ ] Android version (Tauri 2 mobile) + syncing between PC and phone (e.g. through Google Drive,
-  as in Collection Tracker)
 - [ ] Export as PDF
