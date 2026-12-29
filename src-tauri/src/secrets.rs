@@ -14,12 +14,14 @@ const SERVICE: &str = "com.sea0731.learninglist";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SecretName {
     GeminiApiKey,
+    HackmdToken,
 }
 
 impl SecretName {
     fn id(self) -> &'static str {
         match self {
             SecretName::GeminiApiKey => "gemini-api-key",
+            SecretName::HackmdToken => "hackmd-token",
         }
     }
 }

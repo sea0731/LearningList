@@ -22,7 +22,7 @@ and a Rust backend in the same process. There is no server; data lives in a loca
 │    youtube.rs     YouTube oEmbed (title, channel)                      │
 │    secrets.rs     Windows Credential Manager (keyring)                 │
 │    ai/            AI assistant: Gemini client, key + model commands    │
-│    hackmd/        HackMD client                             (Step 16)  │
+│    hackmd.rs      HackMD client: token, notes                          │
 │    plugins        SQLite (tauri-plugin-sql), opener, …                 │
 │                                                                        │
 └────────────────────────────────────────────────────────────────────────┘
@@ -56,6 +56,7 @@ and a Rust backend in the same process. There is no server; data lives in a loca
 | `src-tauri/src/commands/` | Tauri commands, each with unit tests |
 | `src-tauri/src/secrets.rs` | Secrets in Windows Credential Manager; the UI only sees "set?" and the last 4 characters |
 | `src-tauri/src/ai/` | AI assistant (Gemini): key check, model list, `ai_ask` streams an answer through a `Channel` (one retry when busy, `ai_cancel` stops it), errors mapped to `AiError` |
+| `src-tauri/src/hackmd.rs` | HackMD API v1 client (`me`, notes list/get/create/update); token from Credential Manager, sent as `Authorization: Bearer`; errors mapped to `HackmdError` |
 | `src-tauri/tauri.conf.json` | App name, window, bundle (installer) settings |
 
 ## Commands

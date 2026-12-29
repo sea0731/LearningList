@@ -54,6 +54,19 @@ vi.mock("@/lib/aiCommands", () => ({
   },
 }));
 
+vi.mock("@/lib/hackmdCommands", () => ({
+  hackmdCommands: {
+    status: vi.fn().mockResolvedValue({ connected: false }),
+    connect: vi.fn().mockResolvedValue({ name: "Sea", userPath: "sea" }),
+    disconnect: vi.fn().mockResolvedValue(undefined),
+    me: vi.fn().mockResolvedValue({ name: "Sea", userPath: "sea" }),
+    notes: vi.fn().mockResolvedValue([]),
+    note: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn().mockResolvedValue(undefined),
+  },
+}));
+
 vi.mock("@tauri-apps/plugin-opener", () => ({
   openUrl: vi.fn().mockResolvedValue(undefined),
 }));

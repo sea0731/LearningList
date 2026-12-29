@@ -264,8 +264,8 @@ CI green → merge PR to `main` → tick the box here.
 - Offline: edits are kept locally and sent when HackMD can be reached again.
 
 ### [ ] Step 16 — Link a HackMD account
-- [ ] 🤖 Rust HackMD client: `me`, list notes, get, create, update; tests against a fake server
-- [ ] 🤖 **Settings → HackMD**: paste token → check with `GET /v1/me` → saved; shows the HackMD
+- [x] 🤖 Rust HackMD client: `me`, list notes, get, create, update; tests against a fake server
+- [x] 🤖 **Settings → HackMD**: paste token → check with `GET /v1/me` → saved; shows the HackMD
   user name; **Disconnect**
 - [ ] 👤 Create a HackMD API token
 - ✅ A wrong token shows an error; a right one shows your HackMD name
