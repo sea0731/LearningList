@@ -119,3 +119,7 @@ export function sumTotals(totals: DayTotal[]): { watchedSeconds: number; videosF
     { watchedSeconds: 0, videosFinished: 0 },
   );
 }
+
+/** "Fri, Jan 8" */
+export const shortDate = (day: string) =>
+  parseDay(day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });

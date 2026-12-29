@@ -11,6 +11,7 @@ lessons 1 ──< lesson_items 1 ──< chat_threads 1 ──< chat_messages
 
 lesson_items 1 ──< study_log (one row per video per day)
 lessons 1 ──< study_plans 1 ──< study_plan_items >── 1 lesson_items
+lessons 1 ── 0..1 lesson_schedules
 
 settings (key → value)
 ```
@@ -99,6 +100,12 @@ A plan's state isn't stored: it is **done** when all its videos are done on or b
 (by `done_at`; a video done before the study log has no date and counts), **missed** when its day
 has passed, else **planned** (`planStatus`).
 
+### `lesson_schedules` — a whole lesson planned (migration 0008)
+One row per lesson (`lesson_id`, cascade): `start_day`, `weekdays` (`'0,1,2,3,4'`, 0 = Monday) and
+`per_day` videos. The plans it makes have `study_plans.from_schedule = 1`; planning again (or
+**Re-plan**) deletes those not done and spreads the videos not done from the new start
+(`src/features/calendar/schedule.ts`). Plans made by hand are never touched.
+
 ### `settings`
 Small values such as the backup folder. **Secrets never go here** (they're in Windows Credential
 Manager). Keys are listed in `SettingKey` in `src/data/settings.ts`.
@@ -109,7 +116,7 @@ Manager). Keys are listed in `SettingKey` in `src/data/settings.ts`.
 |---|---|
 | `src/data/db.ts` | `Db` interface (`execute`, `select`, `$1` parameters), `newId`, `now` |
 | `src/data/tauriDb.ts` | `Db` on top of `@tauri-apps/plugin-sql` |
-| `src/data/lessons.ts`, `lessonItems.ts`, `settings.ts`, `studyLog.ts`, `studyPlans.ts`, … | Repositories, one per table |
+| `src/data/lessons.ts`, `lessonItems.ts`, `settings.ts`, `studyLog.ts`, `studyPlans.ts`, `lessonSchedules.ts`, … | Repositories, one per table |
 | `src/app/DataProvider.tsx` | Gives pages the repositories: `const { lessons } = useData()` |
 | `src/test/memoryDb.ts` | In-memory SQLite (Node's `node:sqlite`) with the real migrations, for tests |
 

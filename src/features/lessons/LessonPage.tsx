@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { ArrowLeftIcon, FileDownIcon, PlusIcon } from "lucide-react";
+import { ArrowLeftIcon, CalendarClockIcon, FileDownIcon, PlusIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useData } from "@/app/DataProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import type { LessonItem } from "@/data/lessonItems";
+import { localDay } from "@/data/studyLog";
+import { replan, scheduleState } from "@/features/calendar/schedule";
+import { ScheduleDialog } from "@/features/calendar/ScheduleDialog";
+import { ScheduleStatus } from "@/features/calendar/ScheduleStatus";
 import { dialogs } from "@/lib/dialogs";
 import { exportFile } from "@/lib/exportFile";
 import { useAsync } from "@/lib/useAsync";
@@ -28,6 +32,28 @@ export function LessonPage() {
   const [removing, setRemoving] = useState<LessonItem | null>(null);
 
   const list = order ?? videos.data ?? [];
+  const [scheduling, setScheduling] = useState(false);
+  const schedule = useAsync(() => data.schedules.get(lessonId), [data, lessonId]);
+  // Loaded again when a video is marked done or not done
+  const doneKey = list.map((i) => (i.done ? "1" : "0")).join("");
+  const plans = useAsync(() => data.plans.ofLesson(lessonId), [data, lessonId, doneKey]);
+  const today = localDay();
+  const planState = plans.data ? scheduleState(plans.data, today) : null;
+
+  function schedulesChanged() {
+    schedule.reload();
+    plans.reload();
+  }
+
+  async function onReplan() {
+    try {
+      const days = await replan(data, lessonId, today);
+      toast.success(`Planned again: ${days} study ${days === 1 ? "day" : "days"} from today`);
+    } catch (e) {
+      toast.error(`Couldn't plan again: ${String(e)}`);
+    }
+    schedulesChanged();
+  }
 
   useEffect(() => {
     void lessons.markOpened(lessonId).catch(() => {});
@@ -144,6 +170,13 @@ export function LessonPage() {
           >
             <FileDownIcon /> Export
           </Button>
+          <Button
+            variant="outline"
+            disabled={list.length === 0}
+            onClick={() => setScheduling(true)}
+          >
+            <CalendarClockIcon /> Plan this lesson
+          </Button>
           <Button onClick={() => setAdding(true)}>
             <PlusIcon /> Add video
           </Button>
@@ -152,6 +185,17 @@ export function LessonPage() {
 
       {list.length > 0 && (
         <LessonProgress done={list.filter((i) => i.done).length} total={list.length} />
+      )}
+
+      {planState && (
+        <div className="flex flex-wrap items-center gap-2">
+          <ScheduleStatus state={planState} />
+          {planState.behind > 0 && schedule.data && (
+            <Button size="sm" variant="outline" onClick={() => void onReplan()}>
+              Re-plan
+            </Button>
+          )}
+        </div>
       )}
 
       {videos.data?.length === 0 && (
@@ -174,6 +218,17 @@ export function LessonPage() {
       )}
 
       <AddVideoDialog open={adding} onOpenChange={setAdding} onAdd={onAdd} />
+
+      <ScheduleDialog
+        open={scheduling}
+        lessonId={lessonId}
+        schedule={schedule.data ?? null}
+        onClose={() => setScheduling(false)}
+        onSaved={() => {
+          setScheduling(false);
+          schedulesChanged();
+        }}
+      />
 
       <ConfirmDialog
         open={removing !== null}

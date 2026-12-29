@@ -3,6 +3,10 @@ import { Link, useNavigate } from "react-router";
 import { ListVideoIcon, MoreVerticalIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { useData } from "@/app/DataProvider";
+import { localDay } from "@/data/studyLog";
+import type { StudyPlan } from "@/data/studyPlans";
+import { scheduleState } from "@/features/calendar/schedule";
+import { ScheduleStatus } from "@/features/calendar/ScheduleStatus";
 import { TodayPlans } from "@/features/calendar/TodayPlans";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
@@ -22,9 +26,14 @@ import { LessonProgress } from "./LessonProgress";
 
 /** The lessons list: the app's start page. */
 export function LessonsPage() {
-  const { lessons } = useData();
+  const { lessons, plans } = useData();
   const navigate = useNavigate();
   const { data: list, reload, error } = useAsync(() => lessons.list(), [lessons]);
+  const { data: schedulePlans } = useAsync(() => plans.fromSchedules(), [plans]);
+  const today = localDay();
+  const plansOf = new Map<string, StudyPlan[]>();
+  for (const p of schedulePlans ?? [])
+    plansOf.set(p.lessonId, [...(plansOf.get(p.lessonId) ?? []), p]);
   const [creating, setCreating] = useState(false);
   const [importing, setImporting] = useState(false);
   const [editing, setEditing] = useState<Lesson | null>(null);
@@ -122,6 +131,10 @@ export function LessonsPage() {
                 done={lesson.doneCount}
                 total={lesson.videoCount}
               />
+              {(() => {
+                const state = scheduleState(plansOf.get(lesson.id) ?? [], today);
+                return state && <ScheduleStatus state={state} className="text-xs" />;
+              })()}
               <p className="text-muted-foreground text-xs">
                 {lesson.videoCount} {lesson.videoCount === 1 ? "video" : "videos"} ·{" "}
                 {lesson.lastOpenedAt
