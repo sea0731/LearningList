@@ -1,6 +1,8 @@
 import { lazy, Suspense, useState, type RefObject } from "react";
 import { useData } from "@/app/DataProvider";
 import { HackmdMenu } from "@/features/hackmd/HackmdMenu";
+import { SyncStatus } from "@/features/hackmd/SyncStatus";
+import { useHackmdSync } from "@/features/hackmd/useHackmdSync";
 import { useAsync } from "@/lib/useAsync";
 import type { NoteEditorProps, NoteHandle } from "./NoteEditor";
 import { savesDone } from "./saveQueue";
@@ -26,6 +28,10 @@ export function NotePanel({
     return { item: await items.get(itemId), version };
   }, [items, itemId, version]);
 
+  const loadedItem = note.data?.item;
+  const linked = loadedItem?.noteSource === "hackmd" && !!loadedItem.hackmdNoteId;
+  const sync = useHackmdSync(itemId, linked, () => setVersion((v) => v + 1));
+
   if (note.error) {
     return (
       <p className="text-destructive p-4 text-sm">Couldn't load the note: {String(note.error)}</p>
@@ -42,8 +48,20 @@ export function NotePanel({
         initial={item.noteMarkdown}
         noteRef={noteRef}
         header={
-          <HackmdMenu item={item} noteRef={noteRef} onChanged={() => setVersion((v) => v + 1)} />
+          <>
+            <HackmdMenu item={item} noteRef={noteRef} onChanged={() => setVersion((v) => v + 1)} />
+            {linked && (
+              <SyncStatus
+                state={sync.state}
+                onRetry={() => void sync.retry()}
+                onResolve={(choice) => void sync.resolve(choice)}
+              />
+            )}
+          </>
         }
+        onSaved={sync.schedule}
+        // While HackMD is checked for a newer text, typing could get lost
+        readOnly={linked && sync.state.phase === "checking"}
         {...player}
       />
     </Suspense>

@@ -25,6 +25,8 @@ const item = (id: string, title: string, note: string): LessonItem => ({
   noteMarkdown: note,
   hackmdNoteId: null,
   hackmdSeenAt: null,
+  hackmdBase: null,
+  hackmdDirty: false,
   createdAt: "",
   updatedAt: "",
 });

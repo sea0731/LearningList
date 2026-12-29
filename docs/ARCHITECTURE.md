@@ -138,3 +138,24 @@ LEARNINGLIST_SELFTEST_OUT=report.json src-tauri/target/release/learninglist.exe 
 - **Ask about the video** sends the video's YouTube link as a `fileData` part (only for that
   question, at low media resolution). Rust only accepts `https://www.youtube.com/watch?v=<id>`.
   Gemini's free tier allows about 8 hours of YouTube video a day, so it's never the default.
+
+## HackMD sync
+
+- A video's note is **local** or **linked** to one HackMD note (`note_source`,
+  `hackmd_note_id`). The app always keeps a copy in `note_markdown`, so the note works offline.
+- `hackmd_base` is HackMD's text at the last sync; `hackmd_dirty` is 1 while the copy has changes
+  not sent yet (set by `updateNote` when the text differs from the base).
+- `syncNote` (`src/features/hackmd/sync.ts`) reads HackMD's text. **Content** is compared, not
+  times: HackMD changed meanwhile if its text differs from the base.
+
+  | HackMD changed | App has unsent changes | Result |
+  | --- | --- | --- |
+  | no | no | nothing to do |
+  | no | yes | `PATCH` the app's text |
+  | yes | no | take HackMD's text, reload the editor |
+  | yes | yes | **conflict**: Keep mine / Take HackMD's |
+
+- When it runs (`useHackmdSync`): when a linked video opens (the editor is read-only until
+  then), 5 s after a save, when the video is left, and before the window closes. Each run is two
+  API calls (`GET`, maybe `PATCH`). If HackMD can't be reached, the copy stays dirty and is sent
+  on the next run (or **Try again**).

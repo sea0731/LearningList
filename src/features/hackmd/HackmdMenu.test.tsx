@@ -111,9 +111,10 @@ describe("HackMD menu on the note", () => {
   });
 
   it("unlinks after asking, copying HackMD's text into the app", async () => {
-    vi.mocked(hackmdCommands.note).mockResolvedValueOnce(
-      hackmdNote("n1", "T", "# Newest on HackMD"),
-    );
+    // Once for the check when the video opens, once for Unlink
+    vi.mocked(hackmdCommands.note)
+      .mockResolvedValueOnce(hackmdNote("n1", "T", "# Linked copy"))
+      .mockResolvedValueOnce(hackmdNote("n1", "T", "# Newest on HackMD"));
     const { user, items, item, menu } = await openVideo({ linked: true });
 
     await menu("Unlink");

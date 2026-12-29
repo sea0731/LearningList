@@ -278,10 +278,10 @@ CI green → merge PR to `main` → tick the box here.
 - ✅ Create in HackMD → the note appears in your HackMD account
 
 ### [ ] Step 18 — Sync with HackMD
-- [ ] 🤖 Load from HackMD when the video opens; save with `PATCH /v1/notes/<id>` on autosave
-- [ ] 🤖 Changed on HackMD meanwhile → show both versions: **Keep mine / Take HackMD's**
-- [ ] 🤖 Offline or token revoked → a clear message; the text is kept locally and sent later
-- [ ] 🤖 Tests: normal save, conflict, offline, token revoked
+- [x] 🤖 Load from HackMD when the video opens; save with `PATCH /v1/notes/<id>` on autosave
+- [x] 🤖 Changed on HackMD meanwhile → show both versions: **Keep mine / Take HackMD's**
+- [x] 🤖 Offline or token revoked → a clear message; the text is kept locally and sent later
+- [x] 🤖 Tests: normal save, conflict, offline, token revoked
 - [ ] 👤 Release `v0.3.0`
 - ✅ Edit in the app → shows on HackMD; edit on HackMD, reopen the video → the app shows it
 

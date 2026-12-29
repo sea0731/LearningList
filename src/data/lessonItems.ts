@@ -16,6 +16,10 @@ export interface LessonItem {
   noteMarkdown: string;
   hackmdNoteId: string | null;
   hackmdSeenAt: string | null;
+  /** HackMD's text at the last sync; HackMD changed meanwhile if its text now differs. */
+  hackmdBase: string | null;
+  /** The app's copy has changes not sent to HackMD yet. */
+  hackmdDirty: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -32,6 +36,8 @@ interface ItemRow {
   note_markdown: string;
   hackmd_note_id: string | null;
   hackmd_seen_at: string | null;
+  hackmd_base: string | null;
+  hackmd_dirty: number;
   created_at: string;
   updated_at: string;
 }
@@ -48,6 +54,8 @@ const toItem = (r: ItemRow): LessonItem => ({
   noteMarkdown: r.note_markdown,
   hackmdNoteId: r.hackmd_note_id,
   hackmdSeenAt: r.hackmd_seen_at,
+  hackmdBase: r.hackmd_base,
+  hackmdDirty: Number(r.hackmd_dirty) === 1,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -115,7 +123,11 @@ export function lessonItemsRepo(db: Db) {
 
     async updateNote(id: string, markdown: string): Promise<void> {
       await db.execute(
-        `UPDATE lesson_items SET note_markdown = $2, updated_at = $3 WHERE id = $1`,
+        // A linked note now differs from HackMD's last text: it has to be sent
+        `UPDATE lesson_items
+         SET note_markdown = $2, updated_at = $3,
+             hackmd_dirty = CASE WHEN note_source = 'hackmd' AND $2 IS NOT hackmd_base THEN 1 ELSE 0 END
+         WHERE id = $1`,
         [id, markdown, now()],
       );
     },
@@ -131,7 +143,7 @@ export function lessonItemsRepo(db: Db) {
       await db.execute(
         `UPDATE lesson_items
          SET note_source = 'hackmd', hackmd_note_id = $2, note_markdown = $3, hackmd_seen_at = $4,
-             updated_at = $5
+             hackmd_base = $3, hackmd_dirty = 0, updated_at = $5
          WHERE id = $1`,
         [id, link.noteId, link.content, link.seenAt, now()],
       );
@@ -142,15 +154,34 @@ export function lessonItemsRepo(db: Db) {
       await db.execute(
         `UPDATE lesson_items
          SET note_source = 'local', hackmd_note_id = NULL, hackmd_seen_at = NULL,
-             note_markdown = $2, updated_at = $3
+             hackmd_base = NULL, hackmd_dirty = 0, note_markdown = $2, updated_at = $3
          WHERE id = $1`,
         [id, content, now()],
       );
     },
 
-    /** Remembers which HackMD version the copy is based on. */
-    async setHackmdSeen(id: string, seenAt: string | null): Promise<void> {
-      await db.execute(`UPDATE lesson_items SET hackmd_seen_at = $2 WHERE id = $1`, [id, seenAt]);
+    /**
+     * HackMD now has `base` (just sent or just read). Still dirty if the copy changed meanwhile.
+     */
+    async markSynced(id: string, base: string, seenAt: string | null): Promise<void> {
+      await db.execute(
+        `UPDATE lesson_items
+         SET hackmd_base = $2, hackmd_seen_at = $3,
+             hackmd_dirty = CASE WHEN note_markdown = $2 THEN 0 ELSE 1 END
+         WHERE id = $1`,
+        [id, base, seenAt],
+      );
+    },
+
+    /** Replaces the app's copy with HackMD's text. */
+    async takeRemote(id: string, text: string, seenAt: string | null): Promise<void> {
+      await db.execute(
+        `UPDATE lesson_items
+         SET note_markdown = $2, hackmd_base = $2, hackmd_seen_at = $3, hackmd_dirty = 0,
+             updated_at = $4
+         WHERE id = $1`,
+        [id, text, seenAt, now()],
+      );
     },
 
     /**

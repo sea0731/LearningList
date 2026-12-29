@@ -9,6 +9,9 @@ export default defineConfig((env) =>
       include: ["src/**/*.test.{ts,tsx}"],
       // The Markdown editor imports its CSS files; Vite has to handle those, not Node
       server: { deps: { inline: [/@uiw\//] } },
+      // The on-disk module cache went stale after edits on Windows: every file then failed with
+      // "failed to find the current suite" until the cache was cleared
+      fsModuleCache: false,
     },
   }),
 );
