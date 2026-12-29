@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import {
   ArrowLeftIcon,
+  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ExternalLinkIcon,
@@ -24,6 +25,7 @@ import { NotePanel } from "./NotePanel";
 import { watchPath } from "./paths";
 import { neighbours, parseSplit } from "./split";
 import { SplitDivider } from "./SplitDivider";
+import { useWatchProgress } from "./useWatchProgress";
 import { YouTubePlayer } from "./YouTubePlayer";
 
 /** Wide enough for video and note side by side; narrower: video on top, note below. */
@@ -78,7 +80,7 @@ function WatchLayout({
   initialSplit: number;
 }) {
   const navigate = useNavigate();
-  const { settings } = useData();
+  const { settings, items } = useData();
   const wide = useMediaQuery(WIDE_QUERY);
   const chatBeside = useMediaQuery(CHAT_BESIDE_QUERY) && wide;
   const [chatOpen, setChatOpen] = useState(false);
@@ -102,6 +104,28 @@ function WatchLayout({
     player.playVideo();
   }, []);
   const { index, previous, next } = neighbours(list, item.id);
+
+  // Done marks changed during this visit (the loaded list doesn't know them)
+  const [doneById, setDoneById] = useState<Record<string, boolean>>({});
+  const done = doneById[item.id] ?? item.done;
+  const setDone = useCallback(
+    (id: string, value: boolean) => {
+      setDoneById((old) => ({ ...old, [id]: value }));
+      items
+        .setDone(id, value)
+        .catch((e: unknown) => toast.error(`Couldn't save the Done mark: ${String(e)}`));
+    },
+    [items],
+  );
+  const markFinished = useCallback((id: string) => setDone(id, true), [setDone]);
+  const startAt = useWatchProgress(playerRef, item, markFinished);
+  const getStart = useCallback(
+    (videoId: string) => {
+      const video = list.find((i) => i.youtubeVideoId === videoId);
+      return video ? startAt(video) : 0;
+    },
+    [list, startAt],
+  );
 
   function saveSplit(value: number) {
     settings
@@ -139,6 +163,15 @@ function WatchLayout({
           Next <ChevronRightIcon />
         </Button>
         <Button
+          variant={done ? "default" : "outline"}
+          size="sm"
+          aria-pressed={done}
+          title={done ? "Watched. Click to mark it not done." : "Mark this video as watched"}
+          onClick={() => setDone(item.id, !done)}
+        >
+          <CheckIcon /> Done
+        </Button>
+        <Button
           variant={chatOpen ? "default" : "outline"}
           size="sm"
           aria-pressed={chatOpen}
@@ -171,6 +204,7 @@ function WatchLayout({
           <YouTubePlayer
             videoId={item.youtubeVideoId}
             onPlayer={(p) => (playerRef.current = p)}
+            getStart={getStart}
             className="aspect-video w-full"
           />
           <div className="flex items-start gap-2 p-3">

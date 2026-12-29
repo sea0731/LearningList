@@ -62,7 +62,11 @@ describe("lessonsRepo", () => {
         noteMarkdown: "",
       });
     }
-    expect((await lessons.get(lesson.id))?.videoCount).toBe(2);
+    expect(await lessons.get(lesson.id)).toMatchObject({ videoCount: 2, doneCount: 0 });
+
+    const [first] = await items.listByLesson(lesson.id);
+    await items.setDone(first.id, true);
+    expect(await lessons.get(lesson.id)).toMatchObject({ videoCount: 2, doneCount: 1 });
   });
 
   it("deleting a lesson deletes its videos and chats", async () => {

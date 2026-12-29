@@ -20,6 +20,10 @@ export interface LessonItem {
   hackmdBase: string | null;
   /** The app's copy has changes not sent to HackMD yet. */
   hackmdDirty: boolean;
+  /** Where the video was left, in seconds. */
+  lastPosition: number;
+  /** Watched (by hand, or automatically near the end). */
+  done: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -38,6 +42,8 @@ interface ItemRow {
   hackmd_seen_at: string | null;
   hackmd_base: string | null;
   hackmd_dirty: number;
+  last_position: number;
+  done: number;
   created_at: string;
   updated_at: string;
 }
@@ -56,6 +62,8 @@ const toItem = (r: ItemRow): LessonItem => ({
   hackmdSeenAt: r.hackmd_seen_at,
   hackmdBase: r.hackmd_base,
   hackmdDirty: Number(r.hackmd_dirty) === 1,
+  lastPosition: Number(r.last_position),
+  done: Number(r.done) === 1,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -109,6 +117,17 @@ export function lessonItemsRepo(db: Db) {
         ],
       );
       return (await this.get(id))!;
+    },
+
+    /** Remembers where the video was left. Not a change of the item: `updated_at` stays. */
+    async savePosition(id: string, seconds: number): Promise<void> {
+      const value = Number.isFinite(seconds) ? Math.max(0, Math.round(seconds * 10) / 10) : 0;
+      await db.execute(`UPDATE lesson_items SET last_position = $2 WHERE id = $1`, [id, value]);
+    },
+
+    /** Marks the video watched, or not. */
+    async setDone(id: string, done: boolean): Promise<void> {
+      await db.execute(`UPDATE lesson_items SET done = $2 WHERE id = $1`, [id, done ? 1 : 0]);
     },
 
     /** Stores the title and channel fetched from YouTube. */

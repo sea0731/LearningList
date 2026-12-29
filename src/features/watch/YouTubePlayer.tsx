@@ -6,6 +6,8 @@ interface Props {
   videoId: string;
   /** Called with the player once it's ready, and with null when it goes away. */
   onPlayer?: (player: YT.Player | null) => void;
+  /** Where to start a video, in seconds (asked each time a video is loaded). */
+  getStart?: (videoId: string) => number;
   className?: string;
 }
 
@@ -13,7 +15,7 @@ interface Props {
  * A YouTube player filling its box. It's created once; when `videoId` changes the new video is
  * loaded into the same player (faster than a new iframe).
  */
-export function YouTubePlayer({ videoId, onPlayer, className }: Props) {
+export function YouTubePlayer({ videoId, onPlayer, getStart, className }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [player, setPlayer] = useState<YT.Player | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -21,10 +23,12 @@ export function YouTubePlayer({ videoId, onPlayer, className }: Props) {
   const videoIdRef = useRef(videoId);
   const loadedIdRef = useRef(videoId);
   const onPlayerRef = useRef(onPlayer);
+  const getStartRef = useRef(getStart);
 
   useEffect(() => {
     videoIdRef.current = videoId;
     onPlayerRef.current = onPlayer;
+    getStartRef.current = getStart;
   });
 
   // Create the player once. The YouTube API replaces the element it gets with an iframe, so it
@@ -39,6 +43,7 @@ export function YouTubePlayer({ videoId, onPlayer, className }: Props) {
 
     createPlayer(target, {
       videoId: videoIdRef.current,
+      startSeconds: getStartRef.current?.(videoIdRef.current) || undefined,
       onError: (code) => setError(describePlayerError(code)),
       onStateChange: () => setError(null),
     })
@@ -62,11 +67,11 @@ export function YouTubePlayer({ videoId, onPlayer, className }: Props) {
     };
   }, []);
 
-  // Another video: load it into the same player, paused at the start
+  // Another video: load it into the same player, paused where it was left
   useEffect(() => {
     if (!player || loadedIdRef.current === videoId) return;
     loadedIdRef.current = videoId;
-    player.cueVideoById(videoId);
+    player.cueVideoById(videoId, getStartRef.current?.(videoId) ?? 0);
   }, [player, videoId]);
 
   return (

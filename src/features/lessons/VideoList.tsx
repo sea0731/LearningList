@@ -17,6 +17,7 @@ import { CSS } from "@dnd-kit/utilities";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  CircleCheckIcon,
   ExternalLinkIcon,
   GripVerticalIcon,
   MoreVerticalIcon,
@@ -35,6 +36,8 @@ import {
 import type { LessonItem } from "@/data/lessonItems";
 import { cn } from "@/lib/utils";
 import { watchPath } from "@/features/watch/paths";
+import { resumeAt } from "@/features/watch/progress";
+import { formatTime } from "@/features/watch/timestamps";
 import { youtubeThumbnailUrl, youtubeWatchUrl } from "@/lib/youtube/videoId";
 
 interface Props {
@@ -135,6 +138,7 @@ function VideoRow({
           <div className="text-muted-foreground truncate text-sm">
             {item.metaFetched ? item.channel : "Title not fetched yet (offline?)"}
           </div>
+          <Progress item={item} />
         </div>
       </Link>
       <DropdownMenu>
@@ -161,4 +165,18 @@ function VideoRow({
       </DropdownMenu>
     </li>
   );
+}
+
+/** "Done", or where the video continues. */
+function Progress({ item }: { item: LessonItem }) {
+  if (item.done) {
+    return (
+      <div className="flex items-center gap-1 text-xs text-green-700 dark:text-green-400">
+        <CircleCheckIcon className="size-3.5" /> Done
+      </div>
+    );
+  }
+  const at = resumeAt(item.lastPosition);
+  if (at === 0) return null;
+  return <div className="text-muted-foreground text-xs">Continues at {formatTime(at)}</div>;
 }

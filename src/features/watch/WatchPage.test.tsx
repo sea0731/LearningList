@@ -95,11 +95,11 @@ describe("WatchPage", () => {
     );
     expect(router.state.location.pathname).toBe(watchPath(lesson.id, items[1].id));
     expect(screen.getByRole("button", { name: /Next/ })).toBeDisabled();
-    await waitFor(() => expect(fakePlayer.cueVideoById).toHaveBeenCalledWith("bbbbbbbbbbb"));
+    await waitFor(() => expect(fakePlayer.cueVideoById).toHaveBeenCalledWith("bbbbbbbbbbb", 0));
 
     await user.click(screen.getByRole("button", { name: /Previous/ }));
     expect(await screen.findByRole("heading", { name: "Video aaaaaaaaaaa" })).toBeInTheDocument();
-    await waitFor(() => expect(fakePlayer.cueVideoById).toHaveBeenLastCalledWith("aaaaaaaaaaa"));
+    await waitFor(() => expect(fakePlayer.cueVideoById).toHaveBeenLastCalledWith("aaaaaaaaaaa", 0));
     expect(createPlayer).toHaveBeenCalledTimes(1);
   });
 

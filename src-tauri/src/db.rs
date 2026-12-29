@@ -33,6 +33,12 @@ pub fn migrations() -> Vec<Migration> {
             sql: include_str!("../migrations/0003_lesson_playlist.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 4,
+            description: "watch_progress",
+            sql: include_str!("../migrations/0004_watch_progress.sql"),
+            kind: MigrationKind::Up,
+        },
     ]
 }
 

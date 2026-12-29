@@ -102,6 +102,23 @@ describe("lessonItemsRepo", () => {
     });
   });
 
+  it("remembers where the video was left and whether it is done", async () => {
+    const item = await add("a");
+    expect(item).toMatchObject({ lastPosition: 0, done: false });
+
+    await items.savePosition(item.id, 83.456);
+    await items.setDone(item.id, true);
+    expect(await items.get(item.id)).toMatchObject({
+      lastPosition: 83.5,
+      done: true,
+      updatedAt: item.updatedAt,
+    });
+
+    await items.savePosition(item.id, Number.NaN);
+    await items.setDone(item.id, false);
+    expect(await items.get(item.id)).toMatchObject({ lastPosition: 0, done: false });
+  });
+
   it("saves the note", async () => {
     const item = await add("a");
     await items.updateNote(item.id, "## Summary\nGood video");
