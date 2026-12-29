@@ -44,6 +44,13 @@ vi.mock("@/lib/aiCommands", () => ({
     saveKey: vi.fn().mockResolvedValue({ set: true, last4: "abcd" }),
     removeKey: vi.fn().mockResolvedValue({ set: false, last4: null }),
     models: vi.fn().mockResolvedValue([]),
+    ask: vi.fn().mockResolvedValue({
+      finishReason: "STOP",
+      inputTokens: null,
+      outputTokens: null,
+      cancelled: false,
+    }),
+    cancel: vi.fn().mockResolvedValue(undefined),
   },
 }));
 

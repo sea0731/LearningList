@@ -55,7 +55,7 @@ and a Rust backend in the same process. There is no server; data lives in a loca
 | `src-tauri/src/db.rs`, `src-tauri/migrations/` | Database migrations (run by the SQL plugin) |
 | `src-tauri/src/commands/` | Tauri commands, each with unit tests |
 | `src-tauri/src/secrets.rs` | Secrets in Windows Credential Manager; the UI only sees "set?" and the last 4 characters |
-| `src-tauri/src/ai/` | AI assistant (Gemini): key check, model list, errors mapped to `AiError` |
+| `src-tauri/src/ai/` | AI assistant (Gemini): key check, model list, `ai_ask` streams an answer through a `Channel` (one retry when busy, `ai_cancel` stops it), errors mapped to `AiError` |
 | `src-tauri/tauri.conf.json` | App name, window, bundle (installer) settings |
 
 ## Commands

@@ -67,6 +67,50 @@ describe("Settings → AI assistant", () => {
     await waitFor(async () => expect(await settingsRepo(db).get("aiModel")).toBe("gemini-3.1-pro"));
   });
 
+  it("tests the chosen model with a streamed answer", async () => {
+    const user = userEvent.setup();
+    vi.mocked(aiCommands.keyStatus).mockResolvedValueOnce({ set: true, last4: "wxyz" });
+    vi.mocked(aiCommands.models).mockResolvedValueOnce([model("gemini-3.1-flash")]);
+    vi.mocked(aiCommands.ask).mockImplementationOnce((_request, onEvent) => {
+      onEvent({ kind: "text", text: "Hello, " });
+      onEvent({ kind: "text", text: "I am Gemini." });
+      return Promise.resolve({
+        finishReason: "STOP",
+        inputTokens: 12,
+        outputTokens: 5,
+        cancelled: false,
+      });
+    });
+    renderApp("/settings");
+    const card = await section();
+
+    await user.click(await card.findByRole("button", { name: "Test the model" }));
+    expect(aiCommands.ask).toHaveBeenCalledWith(
+      expect.objectContaining({ model: "gemini-3.1-flash" }),
+      expect.any(Function),
+    );
+    const result = await card.findByTestId("ai-test");
+    expect(result).toHaveTextContent("Hello, I am Gemini.");
+    expect(result).toHaveTextContent("Done (12 tokens in, 5 out).");
+  });
+
+  it("explains why a test answer failed", async () => {
+    const user = userEvent.setup();
+    vi.mocked(aiCommands.keyStatus).mockResolvedValueOnce({ set: true, last4: "wxyz" });
+    vi.mocked(aiCommands.models).mockResolvedValueOnce([model("gemini-3.1-flash")]);
+    vi.mocked(aiCommands.ask).mockRejectedValueOnce({
+      kind: "rateLimited",
+      daily: true,
+      retryAfterSecs: null,
+      message: "Quota exceeded",
+    });
+    renderApp("/settings");
+    const card = await section();
+
+    await user.click(await card.findByRole("button", { name: "Test the model" }));
+    expect(await card.findByRole("alert")).toHaveTextContent("free daily limit");
+  });
+
   it("removes the key after asking", async () => {
     const user = userEvent.setup();
     vi.mocked(aiCommands.keyStatus).mockResolvedValueOnce({ set: true, last4: "wxyz" });

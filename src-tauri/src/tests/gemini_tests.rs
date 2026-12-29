@@ -151,3 +151,181 @@ fn reads_retry_delays() {
     assert_eq!(parse_seconds("17"), None);
     assert_eq!(parse_seconds("-1s"), None);
 }
+
+fn sse(chunks: &[Value]) -> ResponseTemplate {
+    let body: String = chunks
+        .iter()
+        .map(|c| format!("data: {c}\r\n\r\n"))
+        .collect();
+    ResponseTemplate::new(200).set_body_raw(body, "text/event-stream")
+}
+
+fn question(text: &str) -> Vec<ChatMessage> {
+    vec![ChatMessage {
+        role: Role::User,
+        text: text.into(),
+    }]
+}
+
+async fn stream(
+    server: &MockServer,
+    messages: &[ChatMessage],
+) -> (Vec<String>, Result<AnswerEnd, AiError>) {
+    let mut pieces = Vec::new();
+    let result = stream_answer(
+        &reqwest::Client::new(),
+        &server.uri(),
+        KEY,
+        "gemini-x",
+        "Be brief.",
+        messages,
+        &mut |t| pieces.push(t.to_string()),
+    )
+    .await;
+    (pieces, result)
+}
+
+#[tokio::test]
+async fn streams_the_answer_piece_by_piece() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/v1beta/models/gemini-x:streamGenerateContent"))
+        .and(query_param("alt", "sse"))
+        .and(header("x-goog-api-key", KEY))
+        .respond_with(sse(&[
+            serde_json::json!({"candidates": [{"content": {"role": "model", "parts": [
+                {"text": "thinking…", "thought": true}, {"text": "Hello"}]}}]}),
+            serde_json::json!({"candidates": [{"content": {"role": "model", "parts": [{"text": " world"}]},
+                "finishReason": "STOP"}],
+                "usageMetadata": {"promptTokenCount": 12, "candidatesTokenCount": 3, "totalTokenCount": 15}}),
+        ]))
+        .mount(&server)
+        .await;
+
+    let messages = vec![
+        ChatMessage {
+            role: Role::User,
+            text: "Hi".into(),
+        },
+        ChatMessage {
+            role: Role::Assistant,
+            text: "Hello!".into(),
+        },
+        ChatMessage {
+            role: Role::User,
+            text: "Again".into(),
+        },
+    ];
+    let (pieces, result) = stream(&server, &messages).await;
+    assert_eq!(pieces, ["Hello", " world"]);
+    assert_eq!(
+        result.unwrap(),
+        AnswerEnd {
+            finish_reason: Some("STOP".into()),
+            input_tokens: Some(12),
+            output_tokens: Some(3),
+        }
+    );
+
+    let requests = server.received_requests().await.unwrap();
+    assert!(!requests[0].url.as_str().contains(KEY));
+    let body: Value = serde_json::from_slice(&requests[0].body).unwrap();
+    assert_eq!(body["systemInstruction"]["parts"][0]["text"], "Be brief.");
+    let roles: Vec<&str> = body["contents"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["role"].as_str().unwrap())
+        .collect();
+    assert_eq!(roles, ["user", "model", "user"]);
+    assert_eq!(body["contents"][2]["parts"][0]["text"], "Again");
+}
+
+#[test]
+fn an_empty_system_prompt_is_left_out() {
+    let body = request_body("  ", &question("Hi"));
+    assert!(body.get("systemInstruction").is_none());
+}
+
+#[tokio::test]
+async fn a_refused_question_is_reported_as_blocked() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(sse(&[
+            serde_json::json!({"promptFeedback": {"blockReason": "SAFETY"}}),
+        ]))
+        .mount(&server)
+        .await;
+    let (pieces, result) = stream(&server, &question("?")).await;
+    assert!(pieces.is_empty());
+    assert!(matches!(result, Err(AiError::Blocked { .. })));
+}
+
+#[tokio::test]
+async fn an_answer_stopped_by_the_filters_keeps_its_text_and_is_blocked() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(sse(&[
+            serde_json::json!({"candidates": [{"content": {"parts": [{"text": "Part"}]}}]}),
+            serde_json::json!({"candidates": [{"finishReason": "RECITATION"}]}),
+        ]))
+        .mount(&server)
+        .await;
+    let (pieces, result) = stream(&server, &question("?")).await;
+    assert_eq!(pieces, ["Part"]);
+    assert!(matches!(result, Err(AiError::Blocked { .. })));
+}
+
+#[tokio::test]
+async fn an_error_before_the_stream_is_mapped() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(ResponseTemplate::new(429).set_body_json(serde_json::json!({"error": {
+            "code": 429, "message": "Quota exceeded", "details": [
+                {"@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                 "violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}]}})))
+        .mount(&server)
+        .await;
+    let (_, result) = stream(&server, &question("?")).await;
+    assert!(matches!(
+        result,
+        Err(AiError::RateLimited { daily: true, .. })
+    ));
+}
+
+#[tokio::test]
+async fn an_error_inside_the_stream_is_mapped() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(sse(&[
+            serde_json::json!({"candidates": [{"content": {"parts": [{"text": "Hel"}]}}]}),
+            serde_json::json!({"error": {"code": 503, "message": "The model is overloaded."}}),
+        ]))
+        .mount(&server)
+        .await;
+    let (pieces, result) = stream(&server, &question("?")).await;
+    assert_eq!(pieces, ["Hel"]);
+    assert_eq!(
+        result,
+        Err(AiError::Overloaded {
+            message: "The model is overloaded.".into()
+        })
+    );
+}
+
+#[tokio::test]
+async fn an_unknown_model_suggests_picking_another() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(
+            ResponseTemplate::new(404).set_body_json(serde_json::json!({"error": {
+            "code": 404, "message": "models/gemini-x is not found"}})),
+        )
+        .mount(&server)
+        .await;
+    let (_, result) = stream(&server, &question("?")).await;
+    let Err(AiError::Other { message }) = result else {
+        panic!("{result:?}")
+    };
+    assert!(message.contains("pick another model"));
+}
