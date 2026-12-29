@@ -70,6 +70,17 @@ export function LessonPage() {
     setOrder(null);
   }
 
+  async function onToggleDone(item: LessonItem) {
+    const done = !item.done;
+    setOrder((old) => old?.map((i) => (i.id === item.id ? { ...i, done } : i)) ?? null);
+    try {
+      await items.setDone(item.id, done);
+    } catch (e) {
+      toast.error(`Couldn't save the Done mark: ${String(e)}`);
+    }
+    videos.reload();
+  }
+
   async function onConfirmRemove(item: LessonItem) {
     setRemoving(null);
     try {
@@ -121,7 +132,14 @@ export function LessonPage() {
         </div>
       )}
 
-      {list.length > 0 && <VideoList items={list} onMove={onMove} onRemove={setRemoving} />}
+      {list.length > 0 && (
+        <VideoList
+          items={list}
+          onMove={onMove}
+          onToggleDone={(item) => void onToggleDone(item)}
+          onRemove={setRemoving}
+        />
+      )}
 
       <AddVideoDialog open={adding} onOpenChange={setAdding} onAdd={onAdd} />
 

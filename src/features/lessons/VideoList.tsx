@@ -18,6 +18,7 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   CircleCheckIcon,
+  CircleIcon,
   ExternalLinkIcon,
   GripVerticalIcon,
   MoreVerticalIcon,
@@ -44,11 +45,13 @@ interface Props {
   items: LessonItem[];
   /** Move the item at `from` to `to`. */
   onMove: (from: number, to: number) => void;
+  /** Mark the video done, or not done any more. */
+  onToggleDone: (item: LessonItem) => void;
   onRemove: (item: LessonItem) => void;
 }
 
 /** The lesson's videos, in order. Reorder by dragging the handle, or with Move up / down. */
-export function VideoList({ items, onMove, onRemove }: Props) {
+export function VideoList({ items, onMove, onToggleDone, onRemove }: Props) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -72,6 +75,7 @@ export function VideoList({ items, onMove, onRemove }: Props) {
               index={index}
               last={index === items.length - 1}
               onMove={onMove}
+              onToggleDone={onToggleDone}
               onRemove={onRemove}
             />
           ))}
@@ -86,12 +90,14 @@ function VideoRow({
   index,
   last,
   onMove,
+  onToggleDone,
   onRemove,
 }: {
   item: LessonItem;
   index: number;
   last: boolean;
   onMove: Props["onMove"];
+  onToggleDone: Props["onToggleDone"];
   onRemove: Props["onRemove"];
 }) {
   const {
@@ -153,6 +159,10 @@ function VideoRow({
           </DropdownMenuItem>
           <DropdownMenuItem disabled={last} onSelect={() => onMove(index, index + 1)}>
             <ArrowDownIcon /> Move down
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onToggleDone(item)}>
+            {item.done ? <CircleIcon /> : <CircleCheckIcon />}
+            {item.done ? "Mark as not done" : "Mark as done"}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => void openUrl(youtubeWatchUrl(item.youtubeVideoId))}>
             <ExternalLinkIcon /> Open on YouTube
