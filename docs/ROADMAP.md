@@ -393,8 +393,8 @@ reads the Credential Manager, so keys and tokens stay out of reach.
   Search page
 
 ### [ ] Step 28 — Install & connect
-- [ ] 🤖 The installer includes the server; an app update also works while a client is using it
-- [ ] 🤖 Settings → **AI clients (MCP)**: the setup for Claude Code and Claude Desktop with a
+- [x] 🤖 The installer includes the server; an app update also works while a client is using it
+- [x] 🤖 Settings → **AI clients (MCP)**: the setup for Claude Code and Claude Desktop with a
   **Copy** button, and a note on what is shared
 - [ ] 👤 Add it to your AI client
 - [ ] 👤 Release `v0.7.0`

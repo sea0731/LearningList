@@ -1,4 +1,4 @@
-// The app's version lives in five files. This keeps them the same.
+// The app's version lives in seven files (the MCP server in mcp-server/ ships with the app). This keeps them the same.
 //
 //   node scripts/version.mjs check            all files have the same version
 //   node scripts/version.mjs check v0.2.0     ... and it matches this tag
@@ -13,6 +13,7 @@ const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 // `[package]` is the first section of Cargo.toml, so its first `version =` line is the app's
 const CARGO_TOML = /^(version\s*=\s*")([^"]+)(")/m;
 const CARGO_LOCK = /(\[\[package\]\]\r?\nname = "learninglist"\r?\nversion = ")([^"]+)(")/;
+const MCP_LOCK = /(\[\[package\]\]\r?\nname = "learninglist-mcp"\r?\nversion = ")([^"]+)(")/;
 
 function versions() {
   const lock = JSON.parse(read("package-lock.json"));
@@ -23,6 +24,8 @@ function versions() {
     "src-tauri/tauri.conf.json": JSON.parse(read("src-tauri/tauri.conf.json")).version,
     "src-tauri/Cargo.toml": read("src-tauri/Cargo.toml").match(CARGO_TOML)?.[2],
     "src-tauri/Cargo.lock": read("src-tauri/Cargo.lock").match(CARGO_LOCK)?.[2],
+    "mcp-server/Cargo.toml": read("mcp-server/Cargo.toml").match(CARGO_TOML)?.[2],
+    "mcp-server/Cargo.lock": read("mcp-server/Cargo.lock").match(MCP_LOCK)?.[2],
   };
 }
 
@@ -53,6 +56,8 @@ if (command === "set") {
   setJsonVersion("src-tauri/tauri.conf.json", arg);
   replaceIn("src-tauri/Cargo.toml", CARGO_TOML, arg);
   replaceIn("src-tauri/Cargo.lock", CARGO_LOCK, arg);
+  replaceIn("mcp-server/Cargo.toml", CARGO_TOML, arg);
+  replaceIn("mcp-server/Cargo.lock", MCP_LOCK, arg);
   console.log(`Version set to ${arg} in all files.`);
 } else if (command === "check") {
   const found = versions();

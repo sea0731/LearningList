@@ -32,6 +32,15 @@ vi.mock("@/lib/dialogs", () => ({
   },
 }));
 
+vi.mock("@/lib/mcpCommands", () => ({
+  mcpCommands: {
+    info: vi.fn().mockResolvedValue({
+      path: "C:\\Users\\me\\AppData\\Local\\LearningList\\learninglist-mcp.exe",
+      installed: true,
+    }),
+  },
+}));
+
 vi.mock("@/lib/exportFile", () => ({
   exportFile: { saveMarkdown: vi.fn().mockResolvedValue(undefined) },
 }));

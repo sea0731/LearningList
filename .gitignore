@@ -9,6 +9,8 @@ coverage/
 # Rust / Tauri
 target/
 src-tauri/target/
+# The MCP server, copied in by scripts/build-mcp.mjs
+src-tauri/binaries/
 src-tauri/gen/schemas/
 
 # Secrets — never commit

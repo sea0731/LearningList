@@ -47,8 +47,10 @@ jobs:
             src-tauri
             mcp-server
       - run: npm ci
-      # The Rust build embeds the UI from dist/, so build it first
+      # The Rust build embeds the UI from dist/ and the MCP server (bundle.externalBin), so build
+      # those first
       - run: npm run build
+      - run: npm run build:mcp
       - name: cargo fmt
         working-directory: src-tauri
         run: cargo fmt --check
