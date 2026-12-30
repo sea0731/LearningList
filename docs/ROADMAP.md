@@ -383,12 +383,12 @@ comes first; changing data is a step of its own, because the app must notice the
 reads the Credential Manager, so keys and tokens stay out of reach.
 
 ### [ ] Step 27 — MCP server, read-only
-- [ ] 🤖 `learninglist-mcp`: opens the app's database **read-only**; a clear error when there is no
+- [x] 🤖 `learninglist-mcp`: opens the app's database **read-only**; a clear error when there is no
   database yet, or its version doesn't match the server's
-- [ ] 🤖 Lessons and notes: `list_lessons`, `get_lesson` (videos and progress), `get_note`,
+- [x] 🤖 Lessons and notes: `list_lessons`, `get_lesson` (videos and progress), `get_note`,
   `search_notes` (the same results as the Search page)
-- [ ] 🤖 `get_study_log`: what was done from one day to another (needs Step 23)
-- [ ] 🤖 Tests against a database made with the app's migrations; built in CI
+- [x] 🤖 `get_study_log`: what was done from one day to another (needs Step 23)
+- [x] 🤖 Tests against a database made with the app's migrations; built in CI
 - ✅ With the app closed, ask Claude Code which notes mention a word → the same videos as on the
   Search page
 
