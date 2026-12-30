@@ -407,7 +407,7 @@ reads the Credential Manager, so keys and tokens stay out of reach.
 - [x] 🤖 `append_to_note`, `add_video`, `mark_done`; nothing that deletes or replaces text
 - [x] 🤖 An open note shows the added text and never overwrites it; HackMD notes are marked as not
   synced yet; changes count in the study log
-- [ ] 👤 Release `v0.8.0`
+- [x] 👤 Release `v0.8.0`
 - ✅ With a note open in the app, let Claude add a line to it → it appears, and what you type next
   keeps it; with changes turned off, the tools aren't offered
 
