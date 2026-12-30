@@ -370,6 +370,47 @@ dates; for notes only the last change is known).
 - ✅ Plan a 10-video lesson, 2 per day on weekdays → it ends 5 study days later; skip a day →
   "1 day behind", Re-plan → the end moves
 
+## Phase 10 — MCP server
+
+Lets AI clients on this PC (Claude Code, Claude Desktop, …) use your lessons, notes and study log
+through **MCP** (Model Context Protocol), e.g. "quiz me on what I studied this week".
+
+A small separate Rust program (official SDK, `rmcp`), installed with the app. The client starts it
+and talks to it over stdio: no network port, and reading works while the app is closed. Reading
+comes first; changing data is a step of its own, because the app must notice the changes.
+
+**Privacy:** whatever a tool returns goes to the AI service behind the client. The server never
+reads the Credential Manager, so keys and tokens stay out of reach.
+
+### [ ] Step 27 — MCP server, read-only
+- [ ] 🤖 `learninglist-mcp`: opens the app's database **read-only**; a clear error when there is no
+  database yet, or its version doesn't match the server's
+- [ ] 🤖 Lessons and notes: `list_lessons`, `get_lesson` (videos and progress), `get_note`,
+  `search_notes` (the same results as the Search page)
+- [ ] 🤖 `get_study_log`: what was done from one day to another (needs Step 23)
+- [ ] 🤖 Tests against a database made with the app's migrations; built in CI
+- ✅ With the app closed, ask Claude Code which notes mention a word → the same videos as on the
+  Search page
+
+### [ ] Step 28 — Install & connect
+- [ ] 🤖 The installer includes the server; an app update also works while a client is using it
+- [ ] 🤖 Settings → **AI clients (MCP)**: the setup for Claude Code and Claude Desktop with a
+  **Copy** button, and a note on what is shared
+- [ ] 👤 Add it to your AI client
+- [ ] 👤 Release `v0.7.0`
+- ✅ Install the release, paste the copied setup → the client lists your lessons
+
+### [ ] Step 29 — MCP: make changes
+- [ ] 🤖 Decide first: the server writes to the database itself, or asks the running app to do it
+  (keeps the rules in `src/data/` in one place, but the app must be open)
+- [ ] 🤖 Off by default; turned on in Settings
+- [ ] 🤖 `append_to_note`, `add_video`, `mark_done`; nothing that deletes or replaces text
+- [ ] 🤖 An open note shows the added text and never overwrites it; HackMD notes are marked as not
+  synced yet; changes count in the study log
+- [ ] 👤 Release `v0.8.0`
+- ✅ With a note open in the app, let Claude add a line to it → it appears, and what you type next
+  keeps it; with changes turned off, the tools aren't offered
+
 ## Minor features
 
 - [x] Dark / light / system theme
