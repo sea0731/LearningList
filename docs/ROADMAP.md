@@ -370,37 +370,61 @@ dates; for notes only the last change is known).
 - ✅ Plan a 10-video lesson, 2 per day on weekdays → it ends 5 study days later; skip a day →
   "1 day behind", Re-plan → the end moves
 
-## Phase 10 — MCP server
+## Phase 10 — MCP server & AI note
 
 Lets AI clients on this PC (Claude Code, Claude Desktop, …) use your lessons, notes and study log
-through **MCP** (Model Context Protocol), e.g. "quiz me on what I studied this week".
+through **MCP** (Model Context Protocol), e.g. "quiz me on what I studied this week". The questions
+and quizzes are kept in an **AI note** per video, and the app shows whether a lesson is understood.
 
 A small separate Rust program (official SDK, `rmcp`), installed with the app. The client starts it
-and talks to it over stdio: no network port, and reading works while the app is closed. Reading
-comes first; changing data is a step of its own, because the app must notice the changes.
+and talks to it over stdio: no network port, and it works while the app is closed. The AI note has
+its own tables, so logging to it never touches your own notes or the HackMD sync. Changing your
+notes and videos is a step of its own, because the app must notice those changes.
 
 **Privacy:** whatever a tool returns goes to the AI service behind the client. The server never
 reads the Credential Manager, so keys and tokens stay out of reach.
 
-### [ ] Step 27 — MCP server, read-only
-- [ ] 🤖 `learninglist-mcp`: opens the app's database **read-only**; a clear error when there is no
-  database yet, or its version doesn't match the server's
-- [ ] 🤖 Lessons and notes: `list_lessons`, `get_lesson` (videos and progress), `get_note`,
-  `search_notes` (the same results as the Search page)
-- [ ] 🤖 `get_study_log`: what was done from one day to another (needs Step 23)
-- [ ] 🤖 Tests against a database made with the app's migrations; built in CI
-- ✅ With the app closed, ask Claude Code which notes mention a word → the same videos as on the
-  Search page
+**Known limits** (accepted for now, see *Later*)
+- Logging isn't guaranteed: the server can't see the conversation, only what the AI sends it. The
+  tool instructions ask the AI to log every question and quiz answer, but it may miss some.
+- "Understood" is a hint, not proof: the AI writes and marks the quiz, so it can be wrong. You can
+  delete an entry or override the hint.
+
+### [ ] Step 27 — MCP server: read & log
+- [ ] 🤖 Migration: the AI note's tables — questions (video, question, short answer) and quiz
+  results (video, quiz question, your answer, right or wrong, what to review), with their time
+- [ ] 🤖 `learninglist-mcp`: opens the app's database; a clear error when there is no database yet,
+  or its version doesn't match the server's; only the app runs migrations
+- [ ] 🤖 Read: `list_lessons`, `get_lesson` (videos and progress), `get_note`, `search_notes` (the
+  same results as the Search page), `get_study_log`, `get_ai_note` (e.g. to quiz weak points again)
+- [ ] 🤖 Log: `log_question`, `log_quiz_result`; they only add to the AI note
+- [ ] 🤖 Tests against a database made with the app's migrations, also while the app has it open;
+  built in CI
+- ✅ With the app closed, let Claude Code quiz you on a video → every answer is in the database,
+  and your own note is unchanged
 
 ### [ ] Step 28 — Install & connect
 - [ ] 🤖 The installer includes the server; an app update also works while a client is using it
 - [ ] 🤖 Settings → **AI clients (MCP)**: the setup for Claude Code and Claude Desktop with a
   **Copy** button, and a note on what is shared
 - [ ] 👤 Add it to your AI client
-- [ ] 👤 Release `v0.7.0`
-- ✅ Install the release, paste the copied setup → the client lists your lessons
+- ✅ Install a build, paste the copied setup → the client lists your lessons
 
-### [ ] Step 29 — MCP: make changes
+### [ ] Step 29 — AI note & "understood" hint
+- [ ] 🤖 **AI note** on the watch page, beside your own note: questions, quiz results and weak
+  points; also the questions from the app's own AI chat; an entry can be deleted
+- [ ] 🤖 New entries appear when you come back to the app, without a restart
+- [ ] 🤖 Hint per video, worked out by the app from the quiz results (not decided by the AI):
+  **Not checked** (no quiz yet), **Needs review** (with the weak points), **Understood** (at least
+  3 different quiz questions, 80% or more of their latest answers right); asking questions never
+  lowers it; you can override it
+- [ ] 🤖 A lesson is **completely understood** when all its videos are done and understood; shown
+  on the lesson card and the lesson page
+- [ ] 👤 Release `v0.7.0`
+- ✅ Answer a quiz wrong → "Needs review" with the weak point; answer it right later → "Understood";
+  with all videos done and understood, the lesson card says so
+
+### [ ] Step 30 — MCP: change notes and videos (optional)
 - [ ] 🤖 Decide first: the server writes to the database itself, or asks the running app to do it
   (keeps the rules in `src/data/` in one place, but the app must be open)
 - [ ] 🤖 Off by default; turned on in Settings
@@ -425,3 +449,7 @@ reads the Credential Manager, so keys and tokens stay out of reach.
   questions) if Gemini's free tier isn't enough
 - [ ] Export as PDF
 - [ ] Study reminders: a Windows notification at a chosen time when today has a plan (Phase 9)
+- [ ] AI note: catch questions and quiz answers the AI forgot to log (Phase 10 limit), e.g. the AI
+  sends the whole quiz at the end and the app shows how many answers are missing
+- [ ] "Understood" hint: make it more reliable (Phase 10 limit), e.g. ask again after some days, or
+  quizzes made and marked in the app
