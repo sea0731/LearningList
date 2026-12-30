@@ -401,11 +401,11 @@ reads the Credential Manager, so keys and tokens stay out of reach.
 - ✅ Install the release, paste the copied setup → the client lists your lessons
 
 ### [ ] Step 29 — MCP: make changes
-- [ ] 🤖 Decide first: the server writes to the database itself, or asks the running app to do it
-  (keeps the rules in `src/data/` in one place, but the app must be open)
-- [ ] 🤖 Off by default; turned on in Settings
-- [ ] 🤖 `append_to_note`, `add_video`, `mark_done`; nothing that deletes or replaces text
-- [ ] 🤖 An open note shows the added text and never overwrites it; HackMD notes are marked as not
+- [x] 🤖 Decide first: the server writes to the database itself, or asks the running app to do it
+  (keeps the rules in `src/data/` in one place, but the app must be open) → **the app does it**
+- [x] 🤖 Off by default; turned on in Settings
+- [x] 🤖 `append_to_note`, `add_video`, `mark_done`; nothing that deletes or replaces text
+- [x] 🤖 An open note shows the added text and never overwrites it; HackMD notes are marked as not
   synced yet; changes count in the study log
 - [ ] 👤 Release `v0.8.0`
 - ✅ With a note open in the app, let Claude add a line to it → it appears, and what you type next

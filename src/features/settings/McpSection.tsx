@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { toast } from "sonner";
+import { useData } from "@/app/DataProvider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { mcpCommands } from "@/lib/mcpCommands";
@@ -10,6 +11,18 @@ import { claudeCodeCommand, claudeDesktopConfig } from "./mcpSetup";
 /** How to let AI clients on this PC read the lessons: the MCP server's setup, ready to copy. */
 export function McpSection() {
   const { data: info, error } = useAsync(() => mcpCommands.info(), []);
+  const { settings } = useData();
+  const writes = useAsync(async () => (await settings.get("mcpWrites")) === "on", [settings]);
+
+  async function setWrites(on: boolean) {
+    try {
+      await settings.set("mcpWrites", on ? "on" : "off");
+      toast.success(on ? "AI clients may now make changes" : "AI clients can only read now");
+    } catch (e) {
+      toast.error(`Couldn't save: ${String(e)}`);
+    }
+    writes.reload();
+  }
 
   return (
     <Card>
@@ -18,7 +31,7 @@ export function McpSection() {
         <CardDescription>
           Let Claude Code, Claude Desktop or another MCP client read your lessons, notes and study
           log, e.g. “quiz me on what I studied this week”. The client starts LearningList’s MCP
-          server itself; it only reads, also while the app is closed.
+          server itself. Reading works also while the app is closed.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -27,6 +40,24 @@ export function McpSection() {
           notes, your study times) goes to the AI service behind it, e.g. Anthropic for Claude. Your
           API keys and tokens are never shared.
         </p>
+
+        <div className="flex flex-col gap-1">
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+            <input
+              type="checkbox"
+              className="size-4"
+              checked={writes.data ?? false}
+              disabled={writes.data === undefined}
+              onChange={(e) => void setWrites(e.target.checked)}
+            />
+            Allow AI clients to make changes
+          </label>
+          <p className="text-muted-foreground pl-6 text-sm">
+            Off: they can only read. On: they can also add text at the end of a note, add a video to
+            a lesson and mark videos done. Nothing is ever deleted or replaced, and changes only
+            work while this app is open. Your AI client may need a restart to see the change.
+          </p>
+        </div>
 
         {error !== undefined && (
           <p className="text-destructive text-sm">Couldn't find the MCP server: {String(error)}</p>

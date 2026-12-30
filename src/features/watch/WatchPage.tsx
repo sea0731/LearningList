@@ -15,6 +15,7 @@ import { useData } from "@/app/DataProvider";
 import { Button } from "@/components/ui/button";
 import type { Lesson } from "@/data/lessons";
 import type { LessonItem } from "@/data/lessonItems";
+import { onDataChange } from "@/features/mcp/dataChanged";
 import { useAsync } from "@/lib/useAsync";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { cn } from "@/lib/utils";
@@ -51,6 +52,13 @@ export function WatchPage() {
   useEffect(() => {
     void lessons.markOpened(lessonId).catch(() => {});
   }, [lessons, lessonId]);
+
+  // Changed by an AI client (a video added, marked done): show it
+  const reloadPage = page.reload;
+  useEffect(
+    () => onDataChange((change) => change.lessonId === lessonId && reloadPage()),
+    [lessonId, reloadPage],
+  );
 
   if (!page.data) return null;
   const { lesson, list, split } = page.data;
@@ -120,6 +128,14 @@ function WatchLayout({
     [items],
   );
   const markFinished = useCallback((id: string) => setDone(id, true), [setDone]);
+  // Marked by an AI client: the mark made here during the visit mustn't hide it
+  useEffect(
+    () =>
+      onDataChange(({ itemId, done }) => {
+        if (itemId && done !== undefined) setDoneById((old) => ({ ...old, [itemId]: done }));
+      }),
+    [],
+  );
   const startAt = useWatchProgress(playerRef, item, markFinished);
   const getStart = useCallback(
     (videoId: string) => {

@@ -9,7 +9,9 @@ export type SettingKey =
   /** The Gemini model for the assistant, e.g. "gemini-2.5-flash". */
   | "aiModel"
   /** Set once older notes were added to the study log (Step 23). */
-  | "studyLogNotesFilled";
+  | "studyLogNotesFilled"
+  /** "on": AI clients may add to notes, add videos and mark them done (Step 29). */
+  | "mcpWrites";
 
 export function settingsRepo(db: Db) {
   return {

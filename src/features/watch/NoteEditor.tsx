@@ -14,6 +14,7 @@ import { CheckIcon, ClockIcon, LoaderIcon, TriangleAlertIcon } from "lucide-reac
 import { toast } from "sonner";
 import { useData } from "@/app/DataProvider";
 import { useColorMode } from "@/app/colorMode";
+import { appendBlock, registerOpenNote } from "@/features/mcp/openNotes";
 import { firstHit } from "@/features/search/highlight";
 import { cn } from "@/lib/utils";
 import { addToQuestions } from "./noteQuestions";
@@ -87,6 +88,12 @@ export function NoteEditor({
       flush,
     }),
     [setText, getText, flush],
+  );
+
+  // Text from AI clients comes through here while the note is open
+  useEffect(
+    () => registerOpenNote(itemId, (block) => setText(appendBlock(getText(), block))),
+    [itemId, setText, getText],
   );
 
   // Opened from a search result: select the first found word and scroll to it
