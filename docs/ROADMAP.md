@@ -397,7 +397,7 @@ reads the Credential Manager, so keys and tokens stay out of reach.
 - [x] 🤖 Settings → **AI clients (MCP)**: the setup for Claude Code and Claude Desktop with a
   **Copy** button, and a note on what is shared
 - [ ] 👤 Add it to your AI client
-- [ ] 👤 Release `v0.7.0`
+- [x] 👤 Release `v0.7.0`
 - ✅ Install the release, paste the copied setup → the client lists your lessons
 
 ### [ ] Step 29 — MCP: make changes
