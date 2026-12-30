@@ -104,6 +104,19 @@ impl Store {
     }
 }
 
+/// Setting (`settings` table) the app's Settings page writes: "on" lets AI clients change data.
+pub const WRITES_SETTING: &str = "mcpWrites";
+
+/// Whether changes from AI clients are turned on in the app (off when anything is unclear).
+pub fn writes_allowed(conn: &Connection) -> bool {
+    conn.query_row(
+        "SELECT value FROM settings WHERE key = ?1",
+        [WRITES_SETTING],
+        |r| r.get::<_, String>(0),
+    )
+    .is_ok_and(|v| v == "on")
+}
+
 #[derive(Debug, Serialize, PartialEq)]
 pub struct LessonSummary {
     pub lesson_id: String,

@@ -6,6 +6,7 @@ mod export;
 mod google;
 mod hackmd;
 mod mcp;
+mod mcp_bridge;
 mod secrets;
 mod youtube;
 
@@ -24,6 +25,7 @@ pub fn run() {
         .manage(secrets::Secrets::credential_manager())
         .manage(ai::Answers::default())
         .manage(google::GoogleSession::default())
+        .manage(mcp_bridge::Bridge::default())
         .setup(|app| {
             // Before the UI opens the database: swap in a backup chosen with Restore
             match backup::apply_pending_restore(app.handle()) {
@@ -31,6 +33,8 @@ pub fn run() {
                 Ok(false) => {}
                 Err(e) => eprintln!("restore failed: {e}"),
             }
+            // Changes asked by AI clients through the MCP server (Step 29)
+            mcp_bridge::start(app.handle().clone());
             Ok(())
         })
         .plugin(tauri_plugin_opener::init())
@@ -46,6 +50,7 @@ pub fn run() {
             backup::backup_restart,
             export::export_save_markdown,
             mcp::mcp_server_info,
+            mcp_bridge::mcp_reply,
             youtube::youtube_video_meta,
             ai::ai_key_status,
             ai::ai_key_save,

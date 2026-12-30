@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import type { LessonItem } from "@/data/lessonItems";
 import { localDay } from "@/data/studyLog";
+import { onDataChange } from "@/features/mcp/dataChanged";
 import { replan, scheduleState } from "@/features/calendar/schedule";
 import { ScheduleDialog } from "@/features/calendar/ScheduleDialog";
 import { ScheduleStatus } from "@/features/calendar/ScheduleStatus";
@@ -59,9 +60,21 @@ export function LessonPage() {
     void lessons.markOpened(lessonId).catch(() => {});
   }, [lessons, lessonId]);
 
-  // Titles that couldn't be fetched when the video was added (offline): try again
   const loaded = videos.data;
   const reloadVideos = videos.reload;
+
+  // Changed by an AI client: show it
+  useEffect(
+    () =>
+      onDataChange((change) => {
+        if (change.lessonId !== lessonId) return;
+        setOrder(null);
+        reloadVideos();
+      }),
+    [lessonId, reloadVideos],
+  );
+
+  // Titles that couldn't be fetched when the video was added (offline): try again
   useEffect(() => {
     if (!loaded?.some((i) => !i.metaFetched)) return;
     refreshMissingTitles(data, loaded)

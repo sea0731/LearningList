@@ -38,6 +38,8 @@ vi.mock("@/lib/mcpCommands", () => ({
       path: "C:\\Users\\me\\AppData\\Local\\LearningList\\learninglist-mcp.exe",
       installed: true,
     }),
+    onRequest: vi.fn().mockResolvedValue(() => {}),
+    reply: vi.fn().mockResolvedValue(true),
   },
 }));
 

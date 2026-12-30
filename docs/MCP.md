@@ -25,7 +25,7 @@ reach.
 
 ## Tools
 
-All tools only read.
+These only read, and always work:
 
 | Tool | Gives |
 |---|---|
@@ -34,6 +34,46 @@ All tools only read.
 | `get_note(video_id)` | One video's Markdown note, with its lesson and link |
 | `search_notes(query)` | Videos whose note or title has all the words: the same results as the Search page, with a snippet |
 | `get_study_log(from, to)` | Per day (YYYY-MM-DD, at most 366 days): per video, seconds watched, note edits, AI questions, finished |
+
+These change data. They are offered only when **Settings → AI clients (MCP) → Allow AI clients to
+make changes** is on (off by default), and they need the app to be running:
+
+| Tool | Does |
+|---|---|
+| `append_to_note(video_id, text)` | Adds Markdown at the end of a note, after an empty line (at most 20,000 characters) |
+| `add_video(lesson_id, youtube_url)` | Adds a video at the end of a lesson, with a new note (the title comes from YouTube) |
+| `mark_done(video_id, done?)` | Marks a video done, or not done with `done: false` |
+
+Nothing deletes or replaces text.
+
+## How changes are made
+
+The server still never writes the database. It hands each change to the **running app**, which
+makes it with the same code as when you do it yourself. That keeps the rules in `src/data/` in one
+place, so:
+
+- The app lists the change in the study log.
+- A HackMD note is marked as not synced yet.
+- A note open in the editor gets the text through the editor. It shows up right away, and your
+  next typing can't overwrite it.
+- Open pages show the change, and a small notice in the app says what the AI client did.
+
+The cost is that changes need the app to be open. Without it the tools answer "LearningList isn't
+running"; reading still works.
+
+The way there:
+
+1. The server connects to the app's named pipe, `\\.\pipe\learninglist-mcp-<Windows user name>`.
+   Windows' default security lets only that user write to it.
+2. It sends one JSON line (`{"tool": …, "args": …}`).
+3. The Rust side (`src-tauri/src/mcp_bridge.rs`) passes it to the UI as the event `mcp-request`.
+4. The UI (`src/features/mcp/`) checks the setting again, makes the change, and answers with the
+   command `mcp_reply`.
+5. The server gets one JSON line back (`{"ok": …, "message": …}`) and gives the message to the AI.
+
+The list of tools is worked out for every request from the setting in the database, so turning
+it on or off counts from the client's next request. Some clients only ask for the list when they
+start: restart the client then.
 
 ## Add it to an AI client
 
