@@ -5,6 +5,7 @@ mod db;
 mod export;
 mod google;
 mod hackmd;
+mod mcp;
 mod secrets;
 mod youtube;
 
@@ -44,6 +45,7 @@ pub fn run() {
             backup::backup_stage_restore,
             backup::backup_restart,
             export::export_save_markdown,
+            mcp::mcp_server_info,
             youtube::youtube_video_meta,
             ai::ai_key_status,
             ai::ai_key_save,

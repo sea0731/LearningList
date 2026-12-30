@@ -27,7 +27,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: src-tauri
+          workspaces: |
+            src-tauri
+            mcp-server
       - run: npm ci
       - name: Tag matches the app version
         run: node scripts/version.mjs check ${{ github.ref_name }}

@@ -19,6 +19,7 @@ import { dialogs } from "@/lib/dialogs";
 import { AiSection } from "./AiSection";
 import { AppearanceSection } from "./AppearanceSection";
 import { HackmdSection } from "./HackmdSection";
+import { McpSection } from "./McpSection";
 import { YoutubeSection } from "./YoutubeSection";
 import { AUTO_BACKUPS_KEPT, backUpNow, backupFolder } from "./backup";
 
@@ -181,6 +182,8 @@ export function SettingsPage() {
       <HackmdSection />
 
       <YoutubeSection />
+
+      <McpSection />
 
       <Card>
         <CardHeader>

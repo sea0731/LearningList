@@ -35,35 +35,22 @@ All tools only read.
 | `search_notes(query)` | Videos whose note or title has all the words: the same results as the Search page, with a snippet |
 | `get_study_log(from, to)` | Per day (YYYY-MM-DD, at most 366 days): per video, seconds watched, note edits, AI questions, finished |
 
-## Use it now (before the installer includes it)
+## Add it to an AI client
 
-Build it once:
+The installer puts `learninglist-mcp.exe` next to the app
+(`%LOCALAPPDATA%\LearningList\learninglist-mcp.exe`). **Settings → AI clients (MCP)** shows the
+setup with the real path and a **Copy** button:
 
-```sh
-cd mcp-server
-cargo build --release
-```
+- **Claude Code:** run `claude mcp add learninglist --scope user -- "<path>"` once.
+- **Claude Desktop:** add `{"mcpServers": {"learninglist": {"command": "<path>"}}}` to
+  `%APPDATA%\Claude\claude_desktop_config.json`, then restart Claude Desktop.
 
-Then add it to Claude Code (use the full path):
+The path stays the same across updates.
 
-```sh
-claude mcp add learninglist -- C:\path\to\LearningList\mcp-server\target\release\learninglist-mcp.exe
-```
-
-For Claude Desktop, add this to its `claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "learninglist": {
-      "command": "C:\\path\\to\\LearningList\\mcp-server\\target\\release\\learninglist-mcp.exe"
-    }
-  }
-}
-```
-
-Step 28 puts the server in the installer and adds a Settings page with this setup ready to
-copy.
+**Updating while a client uses it:** Windows can't overwrite a running `.exe`. The installer's
+hook (`src-tauri/windows/installer-hooks.nsh`) renames the running one to
+`learninglist-mcp.old.exe` first. The old copy keeps serving until the client restarts it, and is
+deleted at the next update or Windows restart.
 
 ## Development
 
@@ -73,3 +60,9 @@ copy.
   `SCHEMA_VERSION` in `src/db.rs` is raised and the queries are checked against the change.
 - The search query copies `src/data/search.ts`. Change both together.
 - CI runs `cargo fmt --check`, `clippy` and `cargo test` for it in the Rust job.
+- **Bundling:** `npm run build:mcp` (`scripts/build-mcp.mjs`) builds it in release mode and copies
+  it to `src-tauri/binaries/learninglist-mcp-<target triple>.exe`, where `bundle.externalBin`
+  picks it up. `tauri build` runs it first; `tauri dev` only when the file is missing.
+  `cargo` in `src-tauri/` needs that file too (Tauri checks it), so run `npm run build:mcp` once
+  after cloning.
+- Its version follows the app's (`npm run version:set` writes both).
