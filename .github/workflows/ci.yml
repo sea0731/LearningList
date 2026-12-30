@@ -43,7 +43,9 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: src-tauri
+          workspaces: |
+            src-tauri
+            mcp-server
       - run: npm ci
       # The Rust build embeds the UI from dist/, so build it first
       - run: npm run build
@@ -56,6 +58,13 @@ jobs:
       - name: cargo test
         working-directory: src-tauri
         run: cargo test
+      # The MCP server (Phase 10): its own crate, tested against the app's migrations
+      - name: MCP server (fmt, clippy, test)
+        working-directory: mcp-server
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
       # Proves the installer builds. Not uploaded: the account's artifact storage is shared by all
       # private repos and fills up; releases go to GitHub Releases (Step 11).
       - name: Build installer

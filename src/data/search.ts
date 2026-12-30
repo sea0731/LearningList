@@ -29,6 +29,7 @@ const ftsString = (word: string) => `"${word.replaceAll('"', '""')}"`;
 /** A word as a LIKE pattern, with `%` and `_` meant literally. */
 const likePattern = (word: string) => `%${word.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
+// The MCP server has a copy of this query (mcp-server/src/db.rs, `search_notes`): change both
 export function searchRepo(db: Db) {
   return {
     /**
