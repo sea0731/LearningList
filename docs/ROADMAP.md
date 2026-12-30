@@ -331,7 +331,7 @@ The app doesn't keep a history yet (it knows *that* a video is done, not *when*)
 starts a study log; what happened before it can only be partly filled in (chat questions have
 dates; for notes only the last change is known).
 
-### [ ] Step 23 — Study log
+### [x] Step 23 — Study log
 - [x] 🤖 Migration: `study_log` — one row per day and video: seconds watched, note edits,
   AI questions, finished that day; `lesson_items.done_at`
 - [x] 🤖 Recorded on the way: watch time from the progress check (only while playing), a note
@@ -341,7 +341,7 @@ dates; for notes only the last change is known).
 - ✅ Watch 10 minutes and write in the note → today's log shows about 10 minutes, 1 note
   edited; restart the app → still there
 
-### [ ] Step 24 — Calendar: what I learned
+### [x] Step 24 — Calendar: what I learned
 - [x] 🤖 **Calendar** in the side bar: a month view; each day colored by study time (none,
   a little, more, a lot), today marked; ← → for other months, **Today** to come back
 - [x] 🤖 Click a day → what you did: videos watched (time) and finished, notes changed, questions
@@ -350,7 +350,7 @@ dates; for notes only the last change is known).
   row with study)
 - ✅ The days you studied this week are colored; clicking today lists the videos you watched
 
-### [ ] Step 25 — Plan study days
+### [x] Step 25 — Plan study days
 - [x] 🤖 Migration: `study_plans` — a day, a lesson, the videos planned (or "the next N videos"),
   an optional note, an optional time goal in minutes
 - [x] 🤖 Click a future day (or today) → **Plan**: pick a lesson and its videos; plans show on
@@ -361,7 +361,7 @@ dates; for notes only the last change is known).
   continue
 - ✅ Plan two videos for tomorrow → they show on the calendar; finish them → the plan is done
 
-### [ ] Step 26 — Schedule a whole lesson
+### [x] Step 26 — Schedule a whole lesson
 - [x] 🤖 **Plan this lesson** (lesson page): start date, study days of the week, videos per day
   → spreads the videos that aren't done over the days; preview before saving
 - [x] 🤖 Behind schedule → **Re-plan** moves what's left from the next study day on
